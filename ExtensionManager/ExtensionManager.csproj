@@ -134,7 +134,7 @@
       <DependentUpon>ExtensionManagerForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
+      <Generator>PublicResXFileCodeGenerator</Generator>
       <SubType>Designer</SubType>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
@@ -171,6 +171,8 @@
     <EmbeddedResource Include="Resources\refresh32.png" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Resources\list32.png" />
+    <EmbeddedResource Include="Resources\play32.png" />
     <Content Include="SignTool-10.0.22621.6-x64\appxsip.dll" />
     <Content Include="SignTool-10.0.22621.6-x64\cert2spc.exe" />
     <Content Include="SignTool-10.0.22621.6-x64\dgssexwithfilehandlelib.dll" />

@@ -1,4 +1,7 @@
-﻿namespace ExtensionManager
+﻿using System;
+using System.Reflection;
+
+namespace ExtensionManager
 {
     public static class Const
     {
@@ -20,16 +23,22 @@
             public static string XmlSettings = "Settings";
             public static string XmlFolderPath = "FolderPath";
             public static string XmlExceptionTabs = "ExceptionTabs";
-            public static string XmlPost = "Post";
+            public static string XmlPost = "Post";//Прописываем права доступа:
             public static string DefaultPost = "user";
             public static string ManagerPost = "manager";
         }
         public static class AppProperties
         {
             public static string Guid = "7E402A4C-D611-45B3-995F-0CE2A4726A28";
-            public static string PanelName = "Extension Manager";
 
-            public static string ButtonNameExtensionManager = "Extension\nManager";
+            static readonly Version v = Assembly.GetExecutingAssembly().GetName().Version;
+            public static string PanelName = $"v{v.Major}.{v.Minor}.{v.Build}";//Версия сборки приложения
+            //public static string PanelName = "\u2800";//Имя панели пустое, т.к. невидимый символ юникода
+            //public static string PanelName = "\u2800";//Имя панели пустое, т.к. невидимый символ юникода
+            //public static string PanelName = "Extension Manager";
+
+            public static string ButtonNameExtensionManager = "Менеджер\nплагинов";
+            //public static string ButtonNameExtensionManager = "Extension\nManager";
             public static string AssemblyNameExtensionManager = "ExtensionManager.ExtensionManager";
             public static string LargeImageExtensionManager = "ExtensionManager.Resources.robot32.png";
             public static string SmallImageExtensionManager = "ExtensionManager.Resources.robot16.png";
@@ -50,7 +59,6 @@
             public static string[] XmlName = { "CmdName", "Имя для отображения" };
             public static string[] XmlDescription = { "CmdDescription", "Описание команды" };
             public static string[] XmlImage = { "CmdImage", "image.png" };
-
         }
     }
 }

@@ -27,10 +27,10 @@ namespace ExtensionManager
             btnFamilyCatalog.LargeImage = GetImageFromResources(Const.AppProperties.LargeImageExtensionManager);
             btnFamilyCatalog.Image = GetImageFromResources(Const.AppProperties.SmallImageExtensionManager);
 
-            var btnDataAllCommandsInFolder = new PushButtonData(Const.AppProperties.ButtonNameCommandinFolder, Const.AppProperties.ButtonNameCommandinFolder, assemblyPath, Const.AppProperties.AssemblyNameCommandinFolder);
-            var btnAllCommandsInFolder = panel.AddItem(btnDataAllCommandsInFolder) as PushButton;
-            btnAllCommandsInFolder.LargeImage = GetImageFromResources(Const.AppProperties.LargeImageCommandinFolder);
-            btnAllCommandsInFolder.Image = GetImageFromResources(Const.AppProperties.SmallImageCommandinFolder);
+            //var btnDataAllCommandsInFolder = new PushButtonData(Const.AppProperties.ButtonNameCommandinFolder, Const.AppProperties.ButtonNameCommandinFolder, assemblyPath, Const.AppProperties.AssemblyNameCommandinFolder);
+            //var btnAllCommandsInFolder = panel.AddItem(btnDataAllCommandsInFolder) as PushButton;
+            //btnAllCommandsInFolder.LargeImage = GetImageFromResources(Const.AppProperties.LargeImageCommandinFolder);
+            //btnAllCommandsInFolder.Image = GetImageFromResources(Const.AppProperties.SmallImageCommandinFolder);
 
             return Result.Succeeded;
         }

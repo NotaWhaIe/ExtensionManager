@@ -1,13 +1,16 @@
-﻿using Autodesk.Revit.UI;
+﻿using System;
 using System.Drawing;
 using System.Linq;
+using System.Reflection;
 using System.Windows.Forms;
+using Autodesk.Revit.UI;
 using static ExtensionManager.Const;
 
 namespace ExtensionManager
 {
     public class WindowManager
     {
+        public ExternalCommandData Сommand_Data { get; set; }
         public ExternalEvent External_event { get; set; }
         public ExtensionManagerForm Window { get; set; }
         public CommandManager Command_manager { get; set; }
@@ -15,25 +18,32 @@ namespace ExtensionManager
         public UIApplication UiApp { get; set; }
         public ConfigManager ConfigManager { get; set; }
         public TempFiles Temp { get; set; }
-        public WindowManager(CommandManager command_manager, ConfigManager file_manager, ConfigManager configManager, TempFiles tempFiles, UIApplication uiApp)
+
+        public WindowManager(ExternalCommandData commandData, CommandManager command_manager, ConfigManager file_manager, ConfigManager configManager, TempFiles tempFiles, UIApplication uiApp)
         {
+            Сommand_Data = commandData;
             Command_manager = command_manager;
             File_manager = file_manager;
             ConfigManager = configManager;
             UiApp = uiApp;
             External_event = Command_manager.ExternalEvent;
-            ExtensionManagerForm window = new ExtensionManagerForm();
+            var window = new ExtensionManagerForm();
             Temp = tempFiles;
             Window = window;
-            window.Text = $"Менеджер плагинов";
-            window.groupBox1.Text = $"Информация";
+
+            var v = Assembly.GetExecutingAssembly().GetName().Version;
+            window.Text = $"Менеджер плагинов v{v.Major}.{v.Minor}.{v.Build}";
+            window.groupBox1.Text = $"Информация о плагине";
             window.tabControl.Font = new Font("Microsoft Sans Serif", 10, FontStyle.Regular);
             window.toolStripButton1.Click += (s, e) => ChangeFolder();
-            window.toolStripButton1.Text = "Выбрать папку";
+            window.toolStripButton1.Text = "Выбрать папку с плагинами";
             window.toolStripButton2.Click += (s, e) => OpenGitHub();
-            window.toolStripButton2.Text = "GitHub";
-            window.toolStripButton3.Click += (s, e) => { Refrash(); };
+            //window.toolStripButton2.Text = "";
+            window.toolStripButton2.Text = "Инструкция";
+            window.toolStripButton3.Click += (s, e) => { Refresh(); };
             window.toolStripButton3.Text = "Обновить";
+            window.toolStripButton4.Click += (s, e) => { ShowCommandsList(); };
+            window.toolStripButton4.Text = "Список плагинов в папке";
             window.richTextBox1.LinkClicked += RichTextBox1_LinkClicked;
             CreateTabs();
             window.ShowDialog();
@@ -53,19 +63,36 @@ namespace ExtensionManager
             }
         }
 
-        private void Refrash()
+        private void Refresh()
         {
             Temp.CreateTemp(File_manager.FolderDllPath);
-            //ConfigManager.GetDllSettings();
             ConfigManager.GetDllSettings(Temp.TempDirectory);
+            //ConfigManager.GetDllSettings();
             Command_manager.Refresh(Temp.TempDirectory);
             Window.tabControl.TabPages.Clear();
             CreateTabs();
         }
 
+        private void ShowCommandsList()
+        {
+            var cmd = new AllCommandsInFolder();
+            string message = null;
+            var elements = new Autodesk.Revit.DB.ElementSet();
+            var result = cmd.Execute(Сommand_Data, ref message, elements);
+
+            if (result != Autodesk.Revit.UI.Result.Succeeded)
+            {
+                MessageBox.Show(
+                    $"Команда AllCommandsInFolder завершилась с ошибкой:{Environment.NewLine}{message}",
+                    "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         void table_CellClickRunCommand(object sender, DataGridViewCellEventArgs e, DataGridView dataGridView)
         {
-            if (e.RowIndex < 0 || e.ColumnIndex != dataGridView.Columns["Выбор"].Index) return;
+            // Номер колонки "Выбор" остался прежним, просто реагируем на клик по изображению
+            if (e.RowIndex < 0 || e.ColumnIndex != dataGridView.Columns["Выбор"].Index)
+                return;
             GlobComandName.Name = dataGridView["id", e.RowIndex].Value.ToString();
             External_event.Raise();
             Window.Close();
@@ -73,7 +100,8 @@ namespace ExtensionManager
 
         void table_CellClickDescription(object sender, DataGridViewCellEventArgs e, DataGridView dataGridView)
         {
-            if (e.RowIndex < 0) return;
+            if (e.RowIndex < 0)
+                return;
             string code = dataGridView["id", e.RowIndex].Value.ToString();
             var command = Command_manager.AllCommands.FirstOrDefault(cmd => cmd.CmdCode == code);
             Window.richTextBox1.Text = command.CmdDescription;
@@ -99,48 +127,42 @@ namespace ExtensionManager
             {
                 foreach (var tab in Command_manager.CommandsDictionary)
                 {
-                    if (string.Equals(File_manager.Post, UserConfigFile.ManagerPost, System.StringComparison.InvariantCultureIgnoreCase))
-                    {
-                        if (!File_manager.ExceptionTabs.Contains(tab.Key))
-                        {
-                            CreateNewTab(tab.Key);
-                        }
-                    }
-                    else
-                    {
-                        if (!File_manager.ExceptionTabs.Contains(tab.Key) & !tab.Key.Contains('#'))
-                        {
-                            CreateNewTab(tab.Key);
-                        }
-                    }
+                    bool include = string.Equals(File_manager.Post, UserConfigFile.ManagerPost, StringComparison.InvariantCultureIgnoreCase)
+                                   ? !File_manager.ExceptionTabs.Contains(tab.Key)
+                                   : (!File_manager.ExceptionTabs.Contains(tab.Key) && !tab.Key.Contains('#'));
+                    if (include)
+                        CreateNewTab(tab.Key);
                 }
             }
         }
 
         private void CreateNewTab(string tabName)
         {
-            TabPage tabPage = new TabPage
-            {
-                Text = tabName,
-            };
-            DataGridView dataGridView = CreateDataGrid(tabName);
+            var tabPage = new TabPage { Text = tabName };
+            var dataGridView = CreateDataGrid(tabName);
             tabPage.Controls.Add(dataGridView);
             Window.tabControl.TabPages.Add(tabPage);
         }
 
         public DataGridView CreateDataGrid(string tabName)
         {
-            DataGridView dataGridView = new DataGridView
+            var dataGridView = new DataGridView
             {
                 AllowUserToResizeColumns = false,
                 AllowUserToResizeRows = false,
                 Name = $"table{tabName}",
                 Dock = DockStyle.Fill,
                 AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false
+                AllowUserToDeleteRows = false,
+                ReadOnly = true,
+                MultiSelect = false,
+                RowHeadersVisible = false,
+                SelectionMode = DataGridViewSelectionMode.CellSelect,
+                //SelectionMode = DataGridViewSelectionMode.FullRowSelect,//Будет выделена вся строка синим, а не ячейка
+                RowTemplate = { Height = 50 }
             };
 
-            DataGridViewCellStyle columnHeaderStyle = new DataGridViewCellStyle
+            var headerStyle = new DataGridViewCellStyle
             {
                 Alignment = DataGridViewContentAlignment.MiddleLeft,
                 BackColor = SystemColors.Control,
@@ -150,11 +172,10 @@ namespace ExtensionManager
                 SelectionForeColor = SystemColors.HighlightText,
                 WrapMode = DataGridViewTriState.True
             };
-
-            dataGridView.ColumnHeadersDefaultCellStyle = columnHeaderStyle;
+            dataGridView.ColumnHeadersDefaultCellStyle = headerStyle;
             dataGridView.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
 
-            DataGridViewCellStyle cellStyle = new DataGridViewCellStyle
+            var cellStyle = new DataGridViewCellStyle
             {
                 Alignment = DataGridViewContentAlignment.MiddleLeft,
                 BackColor = SystemColors.Window,
@@ -162,33 +183,25 @@ namespace ExtensionManager
                 ForeColor = SystemColors.ControlText,
                 SelectionBackColor = SystemColors.Highlight,
                 SelectionForeColor = SystemColors.HighlightText,
-                WrapMode = DataGridViewTriState.True,
+                WrapMode = DataGridViewTriState.True
             };
-
             dataGridView.DefaultCellStyle = cellStyle;
 
-            DataGridViewCellStyle rowStyle = new DataGridViewCellStyle
+            dataGridView.RowsDefaultCellStyle = new DataGridViewCellStyle
             {
                 Font = new Font("Microsoft Sans Serif", 10, FontStyle.Regular),
-                WrapMode = DataGridViewTriState.True,
+                WrapMode = DataGridViewTriState.True
             };
 
-            dataGridView.RowsDefaultCellStyle = rowStyle;
-
-            dataGridView.ReadOnly = true;
-            dataGridView.MultiSelect = false;
-            dataGridView.RowHeadersDefaultCellStyle = columnHeaderStyle;
-            dataGridView.RowHeadersVisible = false;
-            dataGridView.RowHeadersWidth = 51;
-            dataGridView.RowTemplate.Height = 50;
-            dataGridView.SelectionMode = DataGridViewSelectionMode.CellSelect;
-
             CreateColumns(dataGridView);
+
             foreach (var command in Command_manager.CommandsDictionary[tabName])
             {
-                AddRowToDataGridView(dataGridView, "", command.CmdCode, command.CmdName, command.CmdImage);
+                AddRowToDataGridView(dataGridView, command.CmdCode, command.CmdName, command.CmdImage);
             }
-            dataGridView.CellClick += (s, e) => {
+
+            dataGridView.CellClick += (s, e) =>
+            {
                 table_CellClickRunCommand(s, e, dataGridView);
                 table_CellClickDescription(s, e, dataGridView);
             };
@@ -198,44 +211,50 @@ namespace ExtensionManager
 
         public void CreateColumns(DataGridView dataGridView)
         {
-            DataGridViewImageColumn imageColumn = new DataGridViewImageColumn
+            // Столбец с изображением команды
+            var imageColumn = new DataGridViewImageColumn
             {
                 Name = " ",
                 Width = 50,
-                HeaderText = " ",
+                HeaderText = " "
             };
-            DataGridViewButtonColumn buttonColumn = new DataGridViewButtonColumn
-            {
-                Name = "Выбор",
-                UseColumnTextForButtonValue = false,
-                Width = 50,
-                HeaderText = " ",
-            };
-            DataGridViewTextBoxColumn idColumn = new DataGridViewTextBoxColumn
+            // Скрытый столбец id
+            var idColumn = new DataGridViewTextBoxColumn
             {
                 Name = "id",
                 HeaderText = "id",
-                Visible = false,
+                Visible = false
             };
-            DataGridViewTextBoxColumn NameColumn = new DataGridViewTextBoxColumn
+            // Столбец имени
+            var nameColumn = new DataGridViewTextBoxColumn
             {
                 Name = "Имя",
                 HeaderText = "Имя",
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
                 Width = 200
             };
+            // Cтолбец выбора — теперь изображение кнопки запуска
+            var buttonColumn = new DataGridViewImageColumn
+            {
+                Name = "Выбор",
+                Width = 50,
+                HeaderText = " ",
+                Image = Properties.Resources.play32,
+                ImageLayout = DataGridViewImageCellLayout.Zoom
+            };
+
             dataGridView.Columns.Add(imageColumn);
             dataGridView.Columns.Add(idColumn);
-            dataGridView.Columns.Add(NameColumn);
+            dataGridView.Columns.Add(nameColumn);
             dataGridView.Columns.Add(buttonColumn);
         }
 
-        private void AddRowToDataGridView(DataGridView dataGridView, string buttonText, string code, string name, Image image)
+        private void AddRowToDataGridView(DataGridView dataGridView, string code, string name, Image image)
         {
             int rowIndex = dataGridView.Rows.Add();
-            DataGridViewRow row = dataGridView.Rows[rowIndex];
+            var row = dataGridView.Rows[rowIndex];
 
-            row.Cells["Выбор"].Value = buttonText;
+            row.Cells["Выбор"].Value = Properties.Resources.play32;
             row.Cells[" "].Value = image;
             row.Cells["id"].Value = code;
             row.Cells["Имя"].Value = name;

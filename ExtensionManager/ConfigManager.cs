@@ -16,6 +16,7 @@ namespace ExtensionManager
         public Dictionary<string, Dictionary<string, string>> CommamdConfigDictionary { get; private set; }
         public string TempDllFolderPath { get; private set; }
         public string UserConfigPath { get; private set; }
+        private string _currentTempPluginFolder;
         public TempFiles TempFiles { get; }
 
         public ConfigManager(TempFiles tempFiles)
@@ -24,21 +25,31 @@ namespace ExtensionManager
             GetConfigsPath();
             GetUserSettings();
 
-            // Копируем DLL и создаём командный конфиг в temp
             try
             {
+                // 1) копируем DLL в новую подпапку temp
                 TempFiles.CreateTemp(FolderDllPath);
-                CreateConfigFile(TempDllFolderPath);
+
+                // 2) сразу после копирования определяем только что созданную подпапку
+                _currentTempPluginFolder = Directory
+                    .GetDirectories(TempDllFolderPath)
+                    .OrderByDescending(d => Directory.GetCreationTimeUtc(d))
+                    .FirstOrDefault()
+                    ?? throw new DirectoryNotFoundException("No temp subfolder created");
+
+                // 3) создаём config.xml прямо в этой подпапке
+                CreateConfigFile(_currentTempPluginFolder);
+
+                // 4) чистим старые подпапки, оставляя только текущую
                 CleanOldTempFolders();
+
+                // 5) загружаем настройки команд из только что заполненной папки
+                GetDllSettings(_currentTempPluginFolder);
             }
             catch (Exception ex)
             {
-                // При ошибках копирования или очистки — логируем и продолжаем
                 Console.WriteLine($"Warning: error during temp setup: {ex.Message}");
             }
-
-            // Загружаем настройки команд
-            GetDllSettings(TempDllFolderPath);
         }
 
         private void GetConfigsPath()
@@ -72,8 +83,8 @@ namespace ExtensionManager
                                 .Element(UserConfigFile.XmlExceptionTabs)?.Value
                               ?? string.Empty;
             Post = xml.Element(UserConfigFile.XmlSettings)?
-                        .Element(UserConfigFile.XmlPost)?.Value
-                   ?? string.Empty;
+                                .Element(UserConfigFile.XmlPost)?.Value
+                              ?? string.Empty;
         }
 
         public bool SetPathToUserConfigFileDialog()
@@ -95,7 +106,14 @@ namespace ExtensionManager
             try
             {
                 TempFiles.CreateTemp(FolderDllPath);
-                CreateConfigFile(TempDllFolderPath);
+
+                _currentTempPluginFolder = Directory
+                    .GetDirectories(TempDllFolderPath)
+                    .OrderByDescending(d => Directory.GetCreationTimeUtc(d))
+                    .FirstOrDefault()
+                    ?? throw new DirectoryNotFoundException("No temp subfolder created");
+
+                CreateConfigFile(_currentTempPluginFolder);
                 CleanOldTempFolders();
             }
             catch (Exception ex)
@@ -111,7 +129,7 @@ namespace ExtensionManager
             new XDocument(new XDeclaration("1.0", "utf-8", "yes"), settings)
                 .Save(UserConfigPath);
 
-            GetDllSettings(TempDllFolderPath);
+            GetDllSettings(_currentTempPluginFolder);
             return true;
         }
 
@@ -123,9 +141,16 @@ namespace ExtensionManager
                     Directory.Delete(TempDllFolderPath, true);
 
                 TempFiles.CreateTemp(FolderDllPath);
-                CreateConfigFile(TempDllFolderPath);
+
+                _currentTempPluginFolder = Directory
+                    .GetDirectories(TempDllFolderPath)
+                    .OrderByDescending(d => Directory.GetCreationTimeUtc(d))
+                    .FirstOrDefault()
+                    ?? throw new DirectoryNotFoundException("No temp subfolder created");
+
+                CreateConfigFile(_currentTempPluginFolder);
                 CleanOldTempFolders();
-                GetDllSettings(TempDllFolderPath);
+                GetDllSettings(_currentTempPluginFolder);
             }
             catch (Exception ex)
             {
@@ -133,10 +158,14 @@ namespace ExtensionManager
             }
         }
 
-        public void GetDllSettings(string dllFolderPath)
+        /// <summary>
+        /// Загружает настройки команд из указанной подпапки temp
+        /// </summary>
+        public void GetDllSettings(string pluginFolderPath)
         {
             CommamdConfigDictionary = new Dictionary<string, Dictionary<string, string>>();
-            string configPath = Path.Combine(dllFolderPath, CmdConfigFile.Name);
+
+            string configPath = Path.Combine(pluginFolderPath, CmdConfigFile.Name);
             if (!File.Exists(configPath))
                 return;
 
@@ -182,7 +211,8 @@ namespace ExtensionManager
                 new XElement(CmdConfigFile.XmlImage[0], CmdConfigFile.XmlImage[1])
             );
             root.Add(cmd);
-            new XDocument(new XDeclaration("1.0", "utf-8", "yes"), root).Save(cfg);
+            new XDocument(new XDeclaration("1.0", "utf-8", "yes"), root)
+                .Save(cfg);
         }
 
         private void CleanOldTempFolders()
@@ -190,45 +220,31 @@ namespace ExtensionManager
             if (!Directory.Exists(TempDllFolderPath))
                 return;
 
-            // Удаляем старые файлы, кроме config.xml
-            foreach (var file in Directory.GetFiles(TempDllFolderPath))
+            // удаляем все подпапки, кроме текущей
+            foreach (var dir in Directory.GetDirectories(TempDllFolderPath))
             {
-                if (Path.GetFileName(file).Equals(CmdConfigFile.Name, StringComparison.OrdinalIgnoreCase))
+                if (dir.Equals(_currentTempPluginFolder, StringComparison.OrdinalIgnoreCase))
                     continue;
-
-                TryDeleteFile(file);
-            }
-
-            // Очищаем старые подпапки, оставляя только самую новую
-            var subdirs = Directory.GetDirectories(TempDllFolderPath);
-            var newest = subdirs.OrderByDescending(d => Directory.GetLastWriteTime(d)).FirstOrDefault();
-            foreach (var dir in subdirs)
-            {
-                if (dir.Equals(newest, StringComparison.OrdinalIgnoreCase))
-                    continue;
-
                 TryDeleteDirectory(dir);
             }
+
+            // удаляем файлы в корне temp (config.xml там не лежит больше)
+            foreach (var file in Directory.GetFiles(TempDllFolderPath))
+                TryDeleteFile(file);
         }
 
         private void TryDeleteFile(string path)
         {
             try
-            {
-                File.Delete(path);
-            }
-            catch (IOException) { /* файл занят — пропускаем */ }
-            catch (UnauthorizedAccessException) { /* нет прав — пропускаем */ }
+            { File.Delete(path); }
+            catch { /* пропускаем любые ошибки */ }
         }
 
         private void TryDeleteDirectory(string path)
         {
             try
-            {
-                Directory.Delete(path, true);
-            }
-            catch (IOException) { /* занято — пропускаем */ }
-            catch (UnauthorizedAccessException) { /* нет прав — пропускаем */ }
+            { Directory.Delete(path, true); }
+            catch { /* пропускаем любые ошибки */ }
         }
     }
 }

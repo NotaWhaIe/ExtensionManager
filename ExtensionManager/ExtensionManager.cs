@@ -13,7 +13,7 @@ namespace ExtensionManager
             TempFiles tempFiles = new TempFiles();
             ConfigManager configManager = new ConfigManager(tempFiles);
             CommandManager commandManager = new CommandManager(uiApp, configManager.FolderDllPath, tempFiles.TempDirectory, configManager);
-            WindowManager windowManager = new WindowManager(commandManager, configManager, configManager, tempFiles, uiApp);
+            WindowManager windowManager = new WindowManager(commandData,commandManager, configManager, configManager, tempFiles, uiApp);
 
             return Result.Succeeded;
         }

@@ -9,7 +9,8 @@ namespace ExtensionManager
         static IsDebugWindow()
         {
             DtSheets = new DataTable();
-            DtSheets.Columns.Add("данные");
+            DtSheets.Columns.Add("Список плагинов в папке:");
+            //DtSheets.Columns.Add("данные");
         }
         public static void Show(string windowName = null)
         {

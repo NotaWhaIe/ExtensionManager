@@ -18,7 +18,7 @@
               <Directory Id="_2024_" Name="2024">
 
                 <Component Id="Component.ExtensionManager.addin_193676428" Guid="8bd7d784-31d5-4536-9fe2-416a5aa7cf3e">
-                  <File Id="ExtensionManager.addin_193676428" Source="..\ExtensionManager\ExtensionManager.addin" />
+                  <File Id="ExtensionManager.addin_193676428" Source="..\ExtensionManager\Build\ExtensionManager.addin" />
                   <RemoveFolder Id="_2024_" On="uninstall" />
 
                   <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
@@ -43,7 +43,7 @@
               <Directory Id="_2023_" Name="2023">
 
                 <Component Id="Component.ExtensionManager.addin_995918828" Guid="8bd7d784-31d5-4536-9fe2-416ac918e733">
-                  <File Id="ExtensionManager.addin_995918828" Source="..\ExtensionManager\ExtensionManager.addin" />
+                  <File Id="ExtensionManager.addin_995918828" Source="..\ExtensionManager\Build\ExtensionManager.addin" />
                   <RemoveFolder Id="_2023_" On="uninstall" />
 
                   <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
@@ -68,7 +68,7 @@
               <Directory Id="_2022_" Name="2022">
 
                 <Component Id="Component.ExtensionManager.addin_3315449481" Guid="8bd7d784-31d5-4536-9fe2-416a06564f8f">
-                  <File Id="ExtensionManager.addin_3315449481" Source="..\ExtensionManager\ExtensionManager.addin" />
+                  <File Id="ExtensionManager.addin_3315449481" Source="..\ExtensionManager\Build\ExtensionManager.addin" />
                   <RemoveFolder Id="_2022_" On="uninstall" />
 
                   <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
@@ -93,7 +93,7 @@
               <Directory Id="_2021_" Name="2021">
 
                 <Component Id="Component.ExtensionManager.addin_1382365007" Guid="8bd7d784-31d5-4536-9fe2-416acc01499c">
-                  <File Id="ExtensionManager.addin_1382365007" Source="..\ExtensionManager\ExtensionManager.addin" />
+                  <File Id="ExtensionManager.addin_1382365007" Source="..\ExtensionManager\Build\ExtensionManager.addin" />
                   <RemoveFolder Id="_2021_" On="uninstall" />
 
                   <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">

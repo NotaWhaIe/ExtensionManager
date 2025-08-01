@@ -1,26 +1,27 @@
 ﻿using Autodesk.Revit.UI;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.Attributes;
+using ExtensionManager.ViewModel;
 
-namespace ExtensionManager
+namespace ExtensionManager.Model.Commands
 {
     [Transaction(TransactionMode.Manual)]
     public class AllCommandsInFolder : IExternalCommand
     {
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
-            UIApplication uiApp = commandData.Application;
+            Const.Initialize(commandData);
+
             TempFiles tempFiles = new TempFiles();
-            ConfigManager configManager = new ConfigManager(tempFiles);
-            //CommandManager commandManager = new CommandManager(uiApp, tempFiles.TempDirectory, configManager);
-            CommandManager commandManager = new CommandManager(uiApp, configManager.FolderDllPath, tempFiles.TempDirectory, configManager);
+            ConfigManager configManager = new ConfigManager(tempFiles, Const.UiApplication);
+            CommandManager commandManager = new CommandManager(
+                Const.UiApplication, configManager.FolderDllPath, tempFiles.TempDirectory, configManager);
 
             foreach (var type in commandManager.AllTypes)
             {
-                IsDebugWindow.AddRow(type.FullName);
+                AllCommandsInFolderWindow.AddRow(type.FullName);
             }
-            IsDebugWindow.Show();
-
+            AllCommandsInFolderWindow.Show();
 
             return Result.Succeeded;
         }

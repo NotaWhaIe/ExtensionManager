@@ -1,5 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\EntityFramework.6.5.1\build\EntityFramework.props" Condition="Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -13,6 +14,8 @@
     <LangVersion>12.0</LangVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -26,6 +29,12 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Build|AnyCPU'">
     <OutputPath>bin\Build\</OutputPath>
     <PlatformTarget>AnyCPU</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup>
+    <SignAssembly>false</SignAssembly>
+  </PropertyGroup>
+  <PropertyGroup>
+    <AssemblyOriginatorKeyFile>Infrastructure\SignResources\Sign-Cert.pfx</AssemblyOriginatorKeyFile>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="AdWindows">
@@ -48,6 +57,12 @@
       <HintPath>..\RevitApi\Autodesk.SteelConnectionsDB.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.5.1\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.5.1\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
     <Reference Include="RevitAPI">
@@ -69,7 +84,17 @@
     <Reference Include="System.Collections.Immutable, Version=9.0.0.6, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Collections.Immutable.9.0.6\lib\net462\System.Collections.Immutable.dll</HintPath>
     </Reference>
+    <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Data.SQLite, Version=1.0.119.0, Culture=neutral, PublicKeyToken=db937bc2d44ff139, processorArchitecture=MSIL">
+      <HintPath>..\packages\Stub.System.Data.SQLite.Core.NetFramework.1.0.119.0\lib\net46\System.Data.SQLite.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Data.SQLite.EF6, Version=1.0.119.0, Culture=neutral, PublicKeyToken=db937bc2d44ff139, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Data.SQLite.EF6.1.0.119.0\lib\net46\System.Data.SQLite.EF6.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Data.SQLite.Linq, Version=1.0.119.0, Culture=neutral, PublicKeyToken=db937bc2d44ff139, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Data.SQLite.Linq.1.0.119.0\lib\net46\System.Data.SQLite.Linq.dll</HintPath>
+    </Reference>
     <Reference Include="System.Drawing" />
     <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
@@ -94,101 +119,129 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="AllCommandsInFolder.cs" />
-    <Compile Include="App.cs" />
-    <Compile Include="AssemblyLoader.cs" />
-    <Compile Include="ConfigManager.cs" />
-    <Compile Include="Const.cs" />
-    <Compile Include="Debugger\Debugger.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Debugger\Debugger.Designer.cs">
-      <DependentUpon>Debugger.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Debugger\IsDebugWindow.cs" />
-    <Compile Include="Handler.cs" />
-    <Compile Include="ExtensionManager.cs" />
-    <Compile Include="ExtensionManagerForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="ExtensionManagerForm.Designer.cs">
-      <DependentUpon>ExtensionManagerForm.cs</DependentUpon>
-    </Compile>
+    <Compile Include="Model\Commands\AllCommandsInFolder.cs" />
+    <Compile Include="Infrastructure\App.cs" />
+    <Compile Include="Infrastructure\AssemblyLoader.cs" />
+    <Compile Include="Model\Commands\RepeatLastCommand.cs" />
+    <Compile Include="Model\ConfigManager.cs" />
+    <Compile Include="Model\Const.cs" />
     <Compile Include="Properties\Resources.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
-    <Compile Include="TempFiles.cs" />
-    <Compile Include="WindowManager.cs" />
-    <Compile Include="Command.cs" />
-    <Compile Include="CommandManager.cs" />
-    <Compile Include="GlobComandName.cs" />
+    <Compile Include="View\AllCommandsInFolder\AllCommandsInFolder.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="View\AllCommandsInFolder\AllCommandsInFolder.Designer.cs">
+      <DependentUpon>AllCommandsInFolder.cs</DependentUpon>
+    </Compile>
+    <Compile Include="View\AllCommandsInFolder\AllCommandsInFolderWindow.cs" />
+    <Compile Include="ViewModel\Handler.cs" />
+    <Compile Include="Model\Commands\ExtensionManager.cs" />
+    <Compile Include="View\ExtensionManagerForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="View\ExtensionManagerForm.Designer.cs">
+      <DependentUpon>ExtensionManagerForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Infrastructure\PluginStatisticsService.cs" />
+    <Compile Include="Model\TempFiles.cs" />
+    <Compile Include="Model\UserSettings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+      <DependentUpon>UserSettings.settings</DependentUpon>
+    </Compile>
+    <Compile Include="ViewModel\WindowManager.cs" />
+    <Compile Include="Model\Command.cs" />
+    <Compile Include="ViewModel\CommandManager.cs" />
+    <Compile Include="Model\GlobComandName.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="View\TabsSelectionForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Debugger\Debugger.resx">
-      <DependentUpon>Debugger.cs</DependentUpon>
+    <EmbeddedResource Include="View\AllCommandsInFolder\AllCommandsInFolder.resx">
+      <DependentUpon>AllCommandsInFolder.cs</DependentUpon>
+      <SubType>Designer</SubType>
     </EmbeddedResource>
-    <EmbeddedResource Include="ExtensionManagerForm.resx">
+    <EmbeddedResource Include="View\ExtensionManagerForm.resx">
       <DependentUpon>ExtensionManagerForm.cs</DependentUpon>
+      <SubType>Designer</SubType>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>PublicResXFileCodeGenerator</Generator>
       <SubType>Designer</SubType>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Include="View\TabsSelectionForm.resx">
+      <DependentUpon>TabsSelectionForm.cs</DependentUpon>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
-    <None Include="ExtensionManager.addin" />
+    <None Include="Infrastructure\ExtensionManager.addin" />
     <None Include="packages.config" />
-    <None Include="Sign-Cert.pfx" />
-    <None Include="Sign-Dll.ps1" />
-    <None Include="SignTool-10.0.22621.6-x64\makecat.exe.manifest" />
-    <None Include="SignTool-10.0.22621.6-x64\Microsoft.Windows.Build.Appx.AppxPackaging.dll.manifest" />
-    <None Include="SignTool-10.0.22621.6-x64\Microsoft.Windows.Build.Appx.AppxSip.dll.manifest" />
-    <None Include="SignTool-10.0.22621.6-x64\Microsoft.Windows.Build.Appx.OpcServices.dll.manifest" />
-    <None Include="SignTool-10.0.22621.6-x64\Microsoft.Windows.Build.Signing.mssign32.dll.manifest" />
-    <None Include="SignTool-10.0.22621.6-x64\Microsoft.Windows.Build.Signing.wintrust.dll.manifest" />
-    <None Include="SignTool-10.0.22621.6-x64\signtool.exe.manifest" />
-    <None Include="SignTool-10.0.22621.6-x64\wintrust.dll.ini" />
+    <None Include="Infrastructure\SignResources\Sign-Cert.pfx" />
+    <None Include="Infrastructure\SignResources\Sign-Dll.ps1" />
+    <None Include="Infrastructure\SignResources\SignTool-10.0.22621.6-x64\makecat.exe.manifest" />
+    <None Include="Infrastructure\SignResources\SignTool-10.0.22621.6-x64\Microsoft.Windows.Build.Appx.AppxPackaging.dll.manifest" />
+    <None Include="Infrastructure\SignResources\SignTool-10.0.22621.6-x64\Microsoft.Windows.Build.Appx.AppxSip.dll.manifest" />
+    <None Include="Infrastructure\SignResources\SignTool-10.0.22621.6-x64\Microsoft.Windows.Build.Appx.OpcServices.dll.manifest" />
+    <None Include="Infrastructure\SignResources\SignTool-10.0.22621.6-x64\Microsoft.Windows.Build.Signing.mssign32.dll.manifest" />
+    <None Include="Infrastructure\SignResources\SignTool-10.0.22621.6-x64\Microsoft.Windows.Build.Signing.wintrust.dll.manifest" />
+    <None Include="Infrastructure\SignResources\SignTool-10.0.22621.6-x64\signtool.exe.manifest" />
+    <None Include="Infrastructure\SignResources\SignTool-10.0.22621.6-x64\wintrust.dll.ini" />
+    <None Include="Model\UserSettings.settings">
+      <Generator>PublicSettingsSingleFileGenerator</Generator>
+      <LastGenOutput>UserSettings.Designer.cs</LastGenOutput>
+    </None>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Resources\folder32.png" />
+    <EmbeddedResource Include="View\Resources\folder32.png" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Resources\robot16.png" />
-    <EmbeddedResource Include="Resources\robot32.png" />
+    <EmbeddedResource Include="View\Resources\robot16.png" />
+    <EmbeddedResource Include="View\Resources\robot32.png" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Resources\imgPlaceholder.png" />
-    <EmbeddedResource Include="Resources\folderWheel32.png" />
-    <EmbeddedResource Include="Resources\folderWheel16.png" />
-    <EmbeddedResource Include="Resources\github32.png" />
+    <EmbeddedResource Include="View\Resources\imgPlaceholder.png" />
+    <EmbeddedResource Include="View\Resources\github32.png" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Resources\refresh32.png" />
+    <EmbeddedResource Include="View\Resources\refresh32.png" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Resources\list32.png" />
-    <EmbeddedResource Include="Resources\play32.png" />
-    <Content Include="SignTool-10.0.22621.6-x64\appxsip.dll" />
-    <Content Include="SignTool-10.0.22621.6-x64\cert2spc.exe" />
-    <Content Include="SignTool-10.0.22621.6-x64\dgssexwithfilehandlelib.dll" />
-    <Content Include="SignTool-10.0.22621.6-x64\makecat.exe" />
-    <Content Include="SignTool-10.0.22621.6-x64\mssign32.dll" />
-    <Content Include="SignTool-10.0.22621.6-x64\opcservices.dll" />
-    <Content Include="SignTool-10.0.22621.6-x64\signtool.exe" />
-    <Content Include="SignTool-10.0.22621.6-x64\wintrust.dll" />
+    <EmbeddedResource Include="View\Resources\menu32.png" />
+    <EmbeddedResource Include="View\Resources\list32.png" />
+    <EmbeddedResource Include="View\Resources\play32.png" />
+    <EmbeddedResource Include="View\Resources\replay32.png" />
+    <Content Include="Infrastructure\SignResources\SignTool-10.0.22621.6-x64\appxsip.dll" />
+    <Content Include="Infrastructure\SignResources\SignTool-10.0.22621.6-x64\cert2spc.exe" />
+    <Content Include="Infrastructure\SignResources\SignTool-10.0.22621.6-x64\dgssexwithfilehandlelib.dll" />
+    <Content Include="Infrastructure\SignResources\SignTool-10.0.22621.6-x64\makecat.exe" />
+    <Content Include="Infrastructure\SignResources\SignTool-10.0.22621.6-x64\mssign32.dll" />
+    <Content Include="Infrastructure\SignResources\SignTool-10.0.22621.6-x64\opcservices.dll" />
+    <Content Include="Infrastructure\SignResources\SignTool-10.0.22621.6-x64\signtool.exe" />
+    <Content Include="Infrastructure\SignResources\SignTool-10.0.22621.6-x64\wintrust.dll" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
-    <PostBuildEvent>REM Вызов скрипта подписи
-powershell -NoProfile -ExecutionPolicy Bypass -File "$(ProjectDir)Sign-Dll.ps1"
+    <PostBuildEvent>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "&amp; '$(ProjectDir)Infrastructure\SignResources\Sign-Dll.ps1' -ProjectDir '$(ProjectDir)' -Configuration '$(Configuration)'"
 
 REM Копирование .addin-файла в папку Revit Addins
-xcopy /Y /F "$(ProjectDir)ExtensionManager.addin" "%25APPDATA%25\Autodesk\Revit\Addins\2022\"
-</PostBuildEvent>
+xcopy /Y /F "$(ProjectDir)Infrastructure\ExtensionManager.addin" "%25APPDATA%25\Autodesk\Revit\Addins\2022\"</PostBuildEvent>
   </PropertyGroup>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>Данный проект ссылается на пакеты NuGet, отсутствующие на этом компьютере. Используйте восстановление пакетов NuGet, чтобы скачать их.  Дополнительную информацию см. по адресу: http://go.microsoft.com/fwlink/?LinkID=322105. Отсутствует следующий файл: {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Stub.System.Data.SQLite.Core.NetFramework.1.0.119.0\build\net46\Stub.System.Data.SQLite.Core.NetFramework.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Stub.System.Data.SQLite.Core.NetFramework.1.0.119.0\build\net46\Stub.System.Data.SQLite.Core.NetFramework.targets'))" />
+    <Error Condition="!Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.5.1\build\EntityFramework.props'))" />
+    <Error Condition="!Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.5.1\build\EntityFramework.targets'))" />
+  </Target>
+  <Import Project="..\packages\Stub.System.Data.SQLite.Core.NetFramework.1.0.119.0\build\net46\Stub.System.Data.SQLite.Core.NetFramework.targets" Condition="Exists('..\packages\Stub.System.Data.SQLite.Core.NetFramework.1.0.119.0\build\net46\Stub.System.Data.SQLite.Core.NetFramework.targets')" />
+  <Import Project="..\packages\EntityFramework.6.5.1\build\EntityFramework.targets" Condition="Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.targets')" />
 </Project>

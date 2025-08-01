@@ -1,6 +1,6 @@
 ﻿using System.Drawing;
 
-namespace ExtensionManager
+namespace ExtensionManager.Model
 {
     public class Command
     {

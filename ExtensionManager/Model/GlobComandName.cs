@@ -1,4 +1,4 @@
-﻿namespace ExtensionManager
+﻿namespace ExtensionManager.Model
 {
     public static class GlobComandName
     {

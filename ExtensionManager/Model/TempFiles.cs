@@ -2,96 +2,12 @@
 using System.IO;
 using System.Windows.Forms;
 
-
-//namespace ExtensionManager
-//{
-//    public class TempFiles
-//    {
-//        public string TempDirectory;
-//        public TempFiles()
-//        {
-//            string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData); 
-//            TempDirectory = Path.Combine(appDataPath, Const.UserConfigFile.FolderName, "temp");
-//        }
-//        public void CreateTemp(string sourceDirectory)
-//        {
-//            try
-//            {
-//                double totalSize = GetDirectorySize(sourceDirectory);
-//                double totalSizeMb = Math.Round(totalSize / 1024.0 / 1024.0, 2);
-//                if (totalSizeMb > 50)
-//                {
-//                    DialogResult result = MessageBox.Show(
-//                        $"Размер папки {totalSizeMb}, хотите ее загрузить?",
-//                        "Подтверждение",
-//                        MessageBoxButtons.YesNo,
-//                        MessageBoxIcon.Question);
-
-//                    if (result == DialogResult.Yes)
-//                    {
-//                        if (Directory.Exists(TempDirectory))
-//                        {
-//                            Directory.Delete(TempDirectory, recursive: true);
-//                        }
-//                        CopyDirectory(sourceDirectory, TempDirectory);
-//                    }
-//                }
-//                else
-//                {
-//                    if (Directory.Exists(TempDirectory))
-//                    {
-//                        Directory.Delete(TempDirectory, recursive: true);
-//                    }
-//                    CopyDirectory(sourceDirectory, TempDirectory);
-//                }
-//            }
-//            catch (Exception ex)
-//            {
-//                Console.WriteLine($"Произошла ошибка: {ex.Message}");
-//            }
-//        }
-
-//        private static void CopyDirectory(string sourceDir, string destinationDir)
-//        {
-//            Directory.CreateDirectory(destinationDir);
-
-//            foreach (string file in Directory.GetFiles(sourceDir))
-//            {
-//                string destFile = Path.Combine(destinationDir, Path.GetFileName(file));
-
-//                File.Copy(file, destFile, overwrite: true);
-//            }
-
-//            foreach (string dir in Directory.GetDirectories(sourceDir))
-//            {
-//                string destSubDir = Path.Combine(destinationDir, Path.GetFileName(dir));
-
-//                CopyDirectory(dir, destSubDir);
-//            }
-//        }
-
-//        private static long GetDirectorySize(string path)
-//        {
-//            long size = 0;
-
-//            foreach (string file in Directory.GetFiles(path))
-//            {
-//                size += new FileInfo(file).Length;
-//            }
-
-//            foreach (string dir in Directory.GetDirectories(path))
-//            {
-//                size += GetDirectorySize(dir);
-//            }
-
-//            return size;
-//        }
-//    }
-//}
-
-
-namespace ExtensionManager
+namespace ExtensionManager.Model
 {
+    /// <summary>
+    /// Класс для управления временными копиями файлов плагинов.
+    /// Создает уникальные временные папки в %AppData% для безопасного копирования DLL-файлов плагинов.
+    /// </summary>
     public class TempFiles
     {
         /// <summary>
@@ -106,17 +22,25 @@ namespace ExtensionManager
         /// </summary>
         public string TempDirectory { get; private set; }
 
-
+        /// <summary>
+        /// Инициализирует экземпляр TempFiles и создает корневую временную папку если она не существует.
+        /// </summary>
         public TempFiles()
         {
             string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
             string basePath = Path.Combine(appDataPath, Const.UserConfigFile.FolderName);
             RootTempDirectory = Path.Combine(basePath, "temp");
 
+            // Создаем корневую временную папку если она отсутствует
             if (!Directory.Exists(RootTempDirectory))
                 Directory.CreateDirectory(RootTempDirectory);
         }
 
+        /// <summary>
+        /// Создает временную копию указанной папки с плагинами.
+        /// При размере папки более 50 МБ запрашивает подтверждение пользователя.
+        /// </summary>
+        /// <param name="sourceDirectory">Путь к исходной папке для копирования</param>
         public void CreateTemp(string sourceDirectory)
         {
             try
@@ -127,6 +51,7 @@ namespace ExtensionManager
                 double totalMb = Math.Round(totalBytes / 1024.0 / 1024.0, 2);
                 bool doCopy = true;
 
+                // Запрашиваем подтверждение для больших папок
                 if (totalMb > 50)
                 {
                     var result = MessageBox.Show(
@@ -141,14 +66,16 @@ namespace ExtensionManager
                 if (!doCopy)
                     return;
 
-                // Генерируем новую подпапку с GUID
+                // Генерируем новую подпапку с GUID для уникальности
                 string plugName = new DirectoryInfo(sourceDirectory).Name;
                 string newFolder = $"{plugName}_{Guid.NewGuid()}";
                 string targetDir = Path.Combine(RootTempDirectory, newFolder);
 
+                // Удаляем целевую папку если она уже существует
                 if (Directory.Exists(targetDir))
                     Directory.Delete(targetDir, recursive: true);
 
+                // Копируем всю структуру папок
                 CopyDirectory(sourceDirectory, targetDir);
 
                 TempDirectory = targetDir;
@@ -159,14 +86,23 @@ namespace ExtensionManager
             }
         }
 
+        /// <summary>
+        /// Рекурсивно копирует содержимое папки включая все подпапки и файлы.
+        /// </summary>
+        /// <param name="sourceDir">Исходная папка для копирования</param>
+        /// <param name="destinationDir">Целевая папка назначения</param>
         private static void CopyDirectory(string sourceDir, string destinationDir)
         {
             Directory.CreateDirectory(destinationDir);
+
+            // Копируем все файлы в папке
             foreach (var file in Directory.GetFiles(sourceDir))
             {
                 string destFile = Path.Combine(destinationDir, Path.GetFileName(file));
                 File.Copy(file, destFile, overwrite: true);
             }
+
+            // Рекурсивно копируем все подпапки
             foreach (var dir in Directory.GetDirectories(sourceDir))
             {
                 string destSub = Path.Combine(destinationDir, Path.GetFileName(dir));
@@ -174,13 +110,23 @@ namespace ExtensionManager
             }
         }
 
+        /// <summary>
+        /// Рекурсивно вычисляет общий размер папки в байтах включая все файлы и подпапки.
+        /// </summary>
+        /// <param name="path">Путь к папке для анализа размера</param>
+        /// <returns>Размер папки в байтах</returns>
         private static long GetDirectorySize(string path)
         {
             long size = 0;
+
+            // Суммируем размеры всех файлов в папке
             foreach (var file in Directory.GetFiles(path))
                 size += new FileInfo(file).Length;
+
+            // Рекурсивно добавляем размеры подпапок
             foreach (var dir in Directory.GetDirectories(path))
                 size += GetDirectorySize(dir);
+
             return size;
         }
     }

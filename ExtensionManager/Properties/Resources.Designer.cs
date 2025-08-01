@@ -73,26 +73,6 @@ namespace ExtensionManager.Properties {
         /// <summary>
         ///   Поиск локализованного ресурса типа System.Drawing.Bitmap.
         /// </summary>
-        public static System.Drawing.Bitmap folderwheel161 {
-            get {
-                object obj = ResourceManager.GetObject("folderwheel161", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Поиск локализованного ресурса типа System.Drawing.Bitmap.
-        /// </summary>
-        public static System.Drawing.Bitmap folderwheel321 {
-            get {
-                object obj = ResourceManager.GetObject("folderwheel321", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Поиск локализованного ресурса типа System.Drawing.Bitmap.
-        /// </summary>
         public static System.Drawing.Bitmap github32 {
             get {
                 object obj = ResourceManager.GetObject("github32", resourceCulture);
@@ -123,6 +103,16 @@ namespace ExtensionManager.Properties {
         /// <summary>
         ///   Поиск локализованного ресурса типа System.Drawing.Bitmap.
         /// </summary>
+        public static System.Drawing.Bitmap menu32 {
+            get {
+                object obj = ResourceManager.GetObject("menu32", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Поиск локализованного ресурса типа System.Drawing.Bitmap.
+        /// </summary>
         public static System.Drawing.Bitmap play32 {
             get {
                 object obj = ResourceManager.GetObject("play32", resourceCulture);
@@ -136,6 +126,16 @@ namespace ExtensionManager.Properties {
         public static System.Drawing.Bitmap refresh32 {
             get {
                 object obj = ResourceManager.GetObject("refresh32", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Поиск локализованного ресурса типа System.Drawing.Bitmap.
+        /// </summary>
+        public static System.Drawing.Bitmap replay32 {
+            get {
+                object obj = ResourceManager.GetObject("replay32", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

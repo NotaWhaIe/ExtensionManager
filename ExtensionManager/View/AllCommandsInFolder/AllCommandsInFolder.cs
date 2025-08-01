@@ -10,11 +10,12 @@ using System.Windows.Forms;
 
 namespace ExtensionManager
 {
-    public partial class ExtensionManagerForm : Form
+    public partial class AllCommandsInFolder : Form
     {
-        public ExtensionManagerForm()
+        public AllCommandsInFolder()
         {
             InitializeComponent();
         }
+
     }
 }

@@ -2,7 +2,7 @@
 
 namespace ExtensionManager
 {
-    partial class Debugger
+    partial class AllCommandsInFolder
     {
         /// <summary>
         /// Required designer variable.
@@ -88,6 +88,9 @@ namespace ExtensionManager
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "debug";
             this.TopMost = true;
+
+
+
             ((System.ComponentModel.ISupportInitialize)(this.debugTable)).EndInit();
             this.ResumeLayout(false);
 

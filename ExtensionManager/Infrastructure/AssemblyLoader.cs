@@ -1,12 +1,10 @@
-﻿using Autodesk.Revit.UI;
-using System;
+﻿using System;
 using System.IO;
-using System.Linq;
 using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 
-namespace ExtensionManager
+namespace ExtensionManager.Infrastructure
 {
     public class AssemblyLoader
     {
@@ -64,16 +62,6 @@ namespace ExtensionManager
                         if (loadedMvid == newMvid)
                             return asm; // Совпадение — возвращаем существующую сборку.
                                         // Новую не загружаем
-                        //else
-                        //{
-                        //    // Выводим уведомление о различии MVID
-                        //    TaskDialog.Show(
-                        //        "Уведомление",
-                        //        $"Обнаружена сборка с тем же именем, но другим MVID.\n" +
-                        //        $"Файл: {Path.GetFileName(asm.Location)} (MVID={loadedMvid})\n" +
-                        //        $"Файл: {Path.GetFileName(dllFile)} (MVID={newMvid})"
-                        //    );
-                        //}
                     }
                 }
             }

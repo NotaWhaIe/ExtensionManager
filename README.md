@@ -1,4 +1,4 @@
-# ExtensionManager (PluginsManager's fork)
+# ExtensionManager
 <img width="123" height="47" alt="image" src="https://github.com/user-attachments/assets/3941ffd5-05c7-438a-9020-8a85d05aa11a" />
 
 <img src="https://github.com/user-attachments/assets/e860ab17-c532-4432-bd95-b2b4d5dbd8f6" width="600" />

@@ -6,7 +6,7 @@
 </auto-generated>
 -->
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-  <Product Id="8bd7d784-31d5-4536-9fe2-416a2dd998b8" Name="Extension Manager" Language="1033" Codepage="Windows-1252" Version="0.1.3" UpgradeCode="8bd7d784-31d5-4536-9fe2-416a2dc958b8" Manufacturer="usr6935744">
+  <Product Id="8bd7d784-31d5-4536-9fe2-416a2dd9a8b8" Name="Extension Manager" Language="1033" Codepage="Windows-1252" Version="0.1.4" UpgradeCode="8bd7d784-31d5-4536-9fe2-416a2dc958b8" Manufacturer="usr6935744">
     <Package InstallerVersion="200" Compressed="yes" SummaryCodepage="Windows-1252" InstallPrivileges="limited" Languages="1033" />
     <Media Id="1" Cabinet="Extension20Manager.cab" EmbedCab="yes" />
 
@@ -28,8 +28,8 @@
 
                 <Directory Id="SUBFOLDER24" Name="ExtensionManager">
 
-                  <Component Id="Component.SUBFOLDER24.EmptyDirectory" Guid="8bd7d784-31d5-4536-9fe2-416ad3f6f925">
-                    <CreateFolder />
+                  <Component Id="Component.EntityFramework.dll_2579713986" Guid="8bd7d784-31d5-4536-9fe2-416a9a67a918">
+                    <File Id="EntityFramework.dll_2579713986" Source="..\ExtensionManager\bin\Build\EntityFramework.dll" />
                     <RemoveFolder Id="SUBFOLDER24" On="uninstall" />
 
                     <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
@@ -37,6 +37,199 @@
                     </RegistryKey>
                   </Component>
 
+                  <Component Id="Component.EntityFramework.SqlServer.dll_522881776" Guid="8bd7d784-31d5-4536-9fe2-416aa9e77973">
+                    <File Id="EntityFramework.SqlServer.dll_522881776" Source="..\ExtensionManager\bin\Build\EntityFramework.SqlServer.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.EntityFramework.SqlServer.xml_1248395828" Guid="8bd7d784-31d5-4536-9fe2-416ad0f45db0">
+                    <File Id="EntityFramework.SqlServer.xml_1248395828" Source="..\ExtensionManager\bin\Build\EntityFramework.SqlServer.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.EntityFramework.xml_2579779502" Guid="8bd7d784-31d5-4536-9fe2-416ac5c4c5e1">
+                    <File Id="EntityFramework.xml_2579779502" Source="..\ExtensionManager\bin\Build\EntityFramework.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.ExtensionManager.dll_1491066542" Guid="8bd7d784-31d5-4536-9fe2-416aa9ac35fc">
+                    <File Id="ExtensionManager.dll_1491066542" Source="..\ExtensionManager\bin\Build\ExtensionManager.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.ExtensionManager.dll.config_2309999600" Guid="8bd7d784-31d5-4536-9fe2-416abb503376">
+                    <File Id="ExtensionManager.dll.config_2309999600" Source="..\ExtensionManager\bin\Build\ExtensionManager.dll.config" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Buffers.dll_2845462254" Guid="8bd7d784-31d5-4536-9fe2-416adc925eac">
+                    <File Id="System.Buffers.dll_2845462254" Source="..\ExtensionManager\bin\Build\System.Buffers.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Buffers.xml_3317059311" Guid="8bd7d784-31d5-4536-9fe2-416ae929e2d6">
+                    <File Id="System.Buffers.xml_3317059311" Source="..\ExtensionManager\bin\Build\System.Buffers.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Collections.Immutable.dll_3103130256" Guid="8bd7d784-31d5-4536-9fe2-416a25ecaded">
+                    <File Id="System.Collections.Immutable.dll_3103130256" Source="..\ExtensionManager\bin\Build\System.Collections.Immutable.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Collections.Immutable.xml_375557621" Guid="8bd7d784-31d5-4536-9fe2-416a2c50de03">
+                    <File Id="System.Collections.Immutable.xml_375557621" Source="..\ExtensionManager\bin\Build\System.Collections.Immutable.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Data.SQLite.dll_3369393985" Guid="8bd7d784-31d5-4536-9fe2-416a949674c8">
+                    <File Id="System.Data.SQLite.dll_3369393985" Source="..\ExtensionManager\bin\Build\System.Data.SQLite.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Data.SQLite.EF6.dll_3682955886" Guid="8bd7d784-31d5-4536-9fe2-416ab657eaee">
+                    <File Id="System.Data.SQLite.EF6.dll_3682955886" Source="..\ExtensionManager\bin\Build\System.Data.SQLite.EF6.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Data.SQLite.Linq.dll_3222957233" Guid="8bd7d784-31d5-4536-9fe2-416a95d6604f">
+                    <File Id="System.Data.SQLite.Linq.dll_3222957233" Source="..\ExtensionManager\bin\Build\System.Data.SQLite.Linq.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Data.SQLite.xml_1075371842" Guid="8bd7d784-31d5-4536-9fe2-416ae8a2cee8">
+                    <File Id="System.Data.SQLite.xml_1075371842" Source="..\ExtensionManager\bin\Build\System.Data.SQLite.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Memory.dll_3347587946" Guid="8bd7d784-31d5-4536-9fe2-416a53e3a15f">
+                    <File Id="System.Memory.dll_3347587946" Source="..\ExtensionManager\bin\Build\System.Memory.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Memory.xml_2648180558" Guid="8bd7d784-31d5-4536-9fe2-416a6b13cbfa">
+                    <File Id="System.Memory.xml_2648180558" Source="..\ExtensionManager\bin\Build\System.Memory.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Numerics.Vectors.dll_61027501" Guid="8bd7d784-31d5-4536-9fe2-416a1d282e8c">
+                    <File Id="System.Numerics.Vectors.dll_61027501" Source="..\ExtensionManager\bin\Build\System.Numerics.Vectors.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Numerics.Vectors.xml_60961961" Guid="8bd7d784-31d5-4536-9fe2-416a4597e3ff">
+                    <File Id="System.Numerics.Vectors.xml_60961961" Source="..\ExtensionManager\bin\Build\System.Numerics.Vectors.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Reflection.Metadata.dll_737656892" Guid="8bd7d784-31d5-4536-9fe2-416a6c179308">
+                    <File Id="System.Reflection.Metadata.dll_737656892" Source="..\ExtensionManager\bin\Build\System.Reflection.Metadata.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Reflection.Metadata.xml_266059837" Guid="8bd7d784-31d5-4536-9fe2-416afd9a3299">
+                    <File Id="System.Reflection.Metadata.xml_266059837" Source="..\ExtensionManager\bin\Build\System.Reflection.Metadata.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Runtime.CompilerServices.Unsafe.dll_419641071" Guid="8bd7d784-31d5-4536-9fe2-416ae961b374">
+                    <File Id="System.Runtime.CompilerServices.Unsafe.dll_419641071" Source="..\ExtensionManager\bin\Build\System.Runtime.CompilerServices.Unsafe.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Runtime.CompilerServices.Unsafe.xml_3656857328" Guid="8bd7d784-31d5-4536-9fe2-416a78f9fc98">
+                    <File Id="System.Runtime.CompilerServices.Unsafe.xml_3656857328" Source="..\ExtensionManager\bin\Build\System.Runtime.CompilerServices.Unsafe.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Directory Id="x64_" Name="x64">
+
+                    <Component Id="Component.SQLite.Interop.dll_4043044750" Guid="8bd7d784-31d5-4536-9fe2-416aedd0ea2e">
+                      <File Id="SQLite.Interop.dll_4043044750" Source="..\ExtensionManager\bin\Build\x64\SQLite.Interop.dll" />
+                      <RemoveFolder Id="x64_" On="uninstall" />
+
+                      <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                        <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                      </RegistryKey>
+                    </Component>
+
+                  </Directory>
+
+                  <Directory Id="x86_" Name="x86">
+
+                    <Component Id="Component.SQLite.Interop.dll_3484893659" Guid="8bd7d784-31d5-4536-9fe2-416a47a9076c">
+                      <File Id="SQLite.Interop.dll_3484893659" Source="..\ExtensionManager\bin\Build\x86\SQLite.Interop.dll" />
+                      <RemoveFolder Id="x86_" On="uninstall" />
+
+                      <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                        <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                      </RegistryKey>
+                    </Component>
+
+                  </Directory>
                 </Directory>
               </Directory>
 
@@ -53,8 +246,8 @@
 
                 <Directory Id="SUBFOLDER23" Name="ExtensionManager">
 
-                  <Component Id="Component.SUBFOLDER23.EmptyDirectory" Guid="8bd7d784-31d5-4536-9fe2-416ad3f3ae06">
-                    <CreateFolder />
+                  <Component Id="Component.EntityFramework.dll_111780534" Guid="8bd7d784-31d5-4536-9fe2-416a262cd24a">
+                    <File Id="EntityFramework.dll_111780534" Source="..\ExtensionManager\bin\Build\EntityFramework.dll" />
                     <RemoveFolder Id="SUBFOLDER23" On="uninstall" />
 
                     <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
@@ -62,6 +255,199 @@
                     </RegistryKey>
                   </Component>
 
+                  <Component Id="Component.EntityFramework.SqlServer.dll_1957607797" Guid="8bd7d784-31d5-4536-9fe2-416a9fbf8d7f">
+                    <File Id="EntityFramework.SqlServer.dll_1957607797" Source="..\ExtensionManager\bin\Build\EntityFramework.SqlServer.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.EntityFramework.SqlServer.xml_2683121849" Guid="8bd7d784-31d5-4536-9fe2-416aa1040bb3">
+                    <File Id="EntityFramework.SqlServer.xml_2683121849" Source="..\ExtensionManager\bin\Build\EntityFramework.SqlServer.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.EntityFramework.xml_111846074" Guid="8bd7d784-31d5-4536-9fe2-416ac0acaf4a">
+                    <File Id="EntityFramework.xml_111846074" Source="..\ExtensionManager\bin\Build\EntityFramework.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.ExtensionManager.dll_1470914956" Guid="8bd7d784-31d5-4536-9fe2-416a00b8efd0">
+                    <File Id="ExtensionManager.dll_1470914956" Source="..\ExtensionManager\bin\Build\ExtensionManager.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.ExtensionManager.dll.config_1414952529" Guid="8bd7d784-31d5-4536-9fe2-416a7e8c176b">
+                    <File Id="ExtensionManager.dll.config_1414952529" Source="..\ExtensionManager\bin\Build\ExtensionManager.dll.config" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Buffers.dll_3087186058" Guid="8bd7d784-31d5-4536-9fe2-416a68d2d58d">
+                    <File Id="System.Buffers.dll_3087186058" Source="..\ExtensionManager\bin\Build\System.Buffers.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Buffers.xml_3558783115" Guid="8bd7d784-31d5-4536-9fe2-416ad70a7ef9">
+                    <File Id="System.Buffers.xml_3558783115" Source="..\ExtensionManager\bin\Build\System.Buffers.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Collections.Immutable.dll_705317799" Guid="8bd7d784-31d5-4536-9fe2-416aa62613bd">
+                    <File Id="System.Collections.Immutable.dll_705317799" Source="..\ExtensionManager\bin\Build\System.Collections.Immutable.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Collections.Immutable.xml_2270091020" Guid="8bd7d784-31d5-4536-9fe2-416afb612093">
+                    <File Id="System.Collections.Immutable.xml_2270091020" Source="..\ExtensionManager\bin\Build\System.Collections.Immutable.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Data.SQLite.dll_2929279487" Guid="8bd7d784-31d5-4536-9fe2-416a572d6dfb">
+                    <File Id="System.Data.SQLite.dll_2929279487" Source="..\ExtensionManager\bin\Build\System.Data.SQLite.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Data.SQLite.EF6.dll_2147888221" Guid="8bd7d784-31d5-4536-9fe2-416ae6b1b18c">
+                    <File Id="System.Data.SQLite.EF6.dll_2147888221" Source="..\ExtensionManager\bin\Build\System.Data.SQLite.EF6.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Data.SQLite.Linq.dll_1571498044" Guid="8bd7d784-31d5-4536-9fe2-416ac8c92a4f">
+                    <File Id="System.Data.SQLite.Linq.dll_1571498044" Source="..\ExtensionManager\bin\Build\System.Data.SQLite.Linq.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Data.SQLite.xml_635257344" Guid="8bd7d784-31d5-4536-9fe2-416ab060a208">
+                    <File Id="System.Data.SQLite.xml_635257344" Source="..\ExtensionManager\bin\Build\System.Data.SQLite.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Memory.dll_3642297730" Guid="8bd7d784-31d5-4536-9fe2-416a7bfea2e7">
+                    <File Id="System.Memory.dll_3642297730" Source="..\ExtensionManager\bin\Build\System.Memory.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Memory.xml_2942890342" Guid="8bd7d784-31d5-4536-9fe2-416ab6c3c993">
+                    <File Id="System.Memory.xml_2942890342" Source="..\ExtensionManager\bin\Build\System.Memory.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Numerics.Vectors.dll_2020359902" Guid="8bd7d784-31d5-4536-9fe2-416add9a44d3">
+                    <File Id="System.Numerics.Vectors.dll_2020359902" Source="..\ExtensionManager\bin\Build\System.Numerics.Vectors.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Numerics.Vectors.xml_2020425466" Guid="8bd7d784-31d5-4536-9fe2-416a0015f3e1">
+                    <File Id="System.Numerics.Vectors.xml_2020425466" Source="..\ExtensionManager\bin\Build\System.Numerics.Vectors.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Reflection.Metadata.dll_1918430152" Guid="8bd7d784-31d5-4536-9fe2-416a93a40334">
+                    <File Id="System.Reflection.Metadata.dll_1918430152" Source="..\ExtensionManager\bin\Build\System.Reflection.Metadata.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Reflection.Metadata.xml_1446833097" Guid="8bd7d784-31d5-4536-9fe2-416a958a6b9e">
+                    <File Id="System.Reflection.Metadata.xml_1446833097" Source="..\ExtensionManager\bin\Build\System.Reflection.Metadata.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Runtime.CompilerServices.Unsafe.dll_2203195507" Guid="8bd7d784-31d5-4536-9fe2-416a8570870a">
+                    <File Id="System.Runtime.CompilerServices.Unsafe.dll_2203195507" Source="..\ExtensionManager\bin\Build\System.Runtime.CompilerServices.Unsafe.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Runtime.CompilerServices.Unsafe.xml_1145444468" Guid="8bd7d784-31d5-4536-9fe2-416a4be64bde">
+                    <File Id="System.Runtime.CompilerServices.Unsafe.xml_1145444468" Source="..\ExtensionManager\bin\Build\System.Runtime.CompilerServices.Unsafe.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Directory Id="x64.1" Name="x64">
+
+                    <Component Id="Component.SQLite.Interop.dll_3585837730" Guid="8bd7d784-31d5-4536-9fe2-416a41b81dc2">
+                      <File Id="SQLite.Interop.dll_3585837730" Source="..\ExtensionManager\bin\Build\x64\SQLite.Interop.dll" />
+                      <RemoveFolder Id="x64.1" On="uninstall" />
+
+                      <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                        <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                      </RegistryKey>
+                    </Component>
+
+                  </Directory>
+
+                  <Directory Id="x86.1" Name="x86">
+
+                    <Component Id="Component.SQLite.Interop.dll_3151650872" Guid="8bd7d784-31d5-4536-9fe2-416abd3ff80b">
+                      <File Id="SQLite.Interop.dll_3151650872" Source="..\ExtensionManager\bin\Build\x86\SQLite.Interop.dll" />
+                      <RemoveFolder Id="x86.1" On="uninstall" />
+
+                      <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                        <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                      </RegistryKey>
+                    </Component>
+
+                  </Directory>
                 </Directory>
               </Directory>
 
@@ -78,8 +464,8 @@
 
                 <Directory Id="SUBFOLDER22" Name="ExtensionManager">
 
-                  <Component Id="Component.SUBFOLDER22.EmptyDirectory" Guid="8bd7d784-31d5-4536-9fe2-416ad3f7f1df">
-                    <CreateFolder />
+                  <Component Id="Component.EntityFramework.dll_1436925266" Guid="8bd7d784-31d5-4536-9fe2-416a581d1811">
+                    <File Id="EntityFramework.dll_1436925266" Source="..\ExtensionManager\bin\Build\EntityFramework.dll" />
                     <RemoveFolder Id="SUBFOLDER22" On="uninstall" />
 
                     <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
@@ -87,6 +473,199 @@
                     </RegistryKey>
                   </Component>
 
+                  <Component Id="Component.EntityFramework.SqlServer.dll_2318031165" Guid="8bd7d784-31d5-4536-9fe2-416a2c1a8547">
+                    <File Id="EntityFramework.SqlServer.dll_2318031165" Source="..\ExtensionManager\bin\Build\EntityFramework.SqlServer.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.EntityFramework.SqlServer.xml_3043545217" Guid="8bd7d784-31d5-4536-9fe2-416aa82e55ef">
+                    <File Id="EntityFramework.SqlServer.xml_3043545217" Source="..\ExtensionManager\bin\Build\EntityFramework.SqlServer.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.EntityFramework.xml_1436990814" Guid="8bd7d784-31d5-4536-9fe2-416a615f63a4">
+                    <File Id="EntityFramework.xml_1436990814" Source="..\ExtensionManager\bin\Build\EntityFramework.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.ExtensionManager.dll_3893617338" Guid="8bd7d784-31d5-4536-9fe2-416a8b61292b">
+                    <File Id="ExtensionManager.dll_3893617338" Source="..\ExtensionManager\bin\Build\ExtensionManager.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.ExtensionManager.dll.config_2766340621" Guid="8bd7d784-31d5-4536-9fe2-416af9937975">
+                    <File Id="ExtensionManager.dll.config_2766340621" Source="..\ExtensionManager\bin\Build\ExtensionManager.dll.config" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Buffers.dll_3783522996" Guid="8bd7d784-31d5-4536-9fe2-416ada5e308f">
+                    <File Id="System.Buffers.dll_3783522996" Source="..\ExtensionManager\bin\Build\System.Buffers.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Buffers.xml_4255120053" Guid="8bd7d784-31d5-4536-9fe2-416afa39c5bc">
+                    <File Id="System.Buffers.xml_4255120053" Source="..\ExtensionManager\bin\Build\System.Buffers.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Collections.Immutable.dll_2847550144" Guid="8bd7d784-31d5-4536-9fe2-416a4d2b49d3">
+                    <File Id="System.Collections.Immutable.dll_2847550144" Source="..\ExtensionManager\bin\Build\System.Collections.Immutable.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Collections.Immutable.xml_119453221" Guid="8bd7d784-31d5-4536-9fe2-416abe5bbf78">
+                    <File Id="System.Collections.Immutable.xml_119453221" Source="..\ExtensionManager\bin\Build\System.Collections.Immutable.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Data.SQLite.dll_707182482" Guid="8bd7d784-31d5-4536-9fe2-416a9c759998">
+                    <File Id="System.Data.SQLite.dll_707182482" Source="..\ExtensionManager\bin\Build\System.Data.SQLite.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Data.SQLite.EF6.dll_1786207507" Guid="8bd7d784-31d5-4536-9fe2-416aa850b43c">
+                    <File Id="System.Data.SQLite.EF6.dll_1786207507" Source="..\ExtensionManager\bin\Build\System.Data.SQLite.EF6.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Data.SQLite.Linq.dll_1257002900" Guid="8bd7d784-31d5-4536-9fe2-416a081cdc93">
+                    <File Id="System.Data.SQLite.Linq.dll_1257002900" Source="..\ExtensionManager\bin\Build\System.Data.SQLite.Linq.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Data.SQLite.xml_2708127633" Guid="8bd7d784-31d5-4536-9fe2-416ababe498a">
+                    <File Id="System.Data.SQLite.xml_2708127633" Source="..\ExtensionManager\bin\Build\System.Data.SQLite.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Memory.dll_809217032" Guid="8bd7d784-31d5-4536-9fe2-416accacc536">
+                    <File Id="System.Memory.dll_809217032" Source="..\ExtensionManager\bin\Build\System.Memory.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Memory.xml_109809644" Guid="8bd7d784-31d5-4536-9fe2-416ad17e5f1c">
+                    <File Id="System.Memory.xml_109809644" Source="..\ExtensionManager\bin\Build\System.Memory.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Numerics.Vectors.dll_334289002" Guid="8bd7d784-31d5-4536-9fe2-416af5c45bbc">
+                    <File Id="System.Numerics.Vectors.dll_334289002" Source="..\ExtensionManager\bin\Build\System.Numerics.Vectors.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Numerics.Vectors.xml_334223470" Guid="8bd7d784-31d5-4536-9fe2-416ad190f26b">
+                    <File Id="System.Numerics.Vectors.xml_334223470" Source="..\ExtensionManager\bin\Build\System.Numerics.Vectors.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Reflection.Metadata.dll_1948858901" Guid="8bd7d784-31d5-4536-9fe2-416a1bd009e9">
+                    <File Id="System.Reflection.Metadata.dll_1948858901" Source="..\ExtensionManager\bin\Build\System.Reflection.Metadata.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Reflection.Metadata.xml_1477261844" Guid="8bd7d784-31d5-4536-9fe2-416a060a097b">
+                    <File Id="System.Reflection.Metadata.xml_1477261844" Source="..\ExtensionManager\bin\Build\System.Reflection.Metadata.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Runtime.CompilerServices.Unsafe.dll_4269413782" Guid="8bd7d784-31d5-4536-9fe2-416a7dbd5eda">
+                    <File Id="System.Runtime.CompilerServices.Unsafe.dll_4269413782" Source="..\ExtensionManager\bin\Build\System.Runtime.CompilerServices.Unsafe.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Runtime.CompilerServices.Unsafe.xml_3211662741" Guid="8bd7d784-31d5-4536-9fe2-416a41b38dec">
+                    <File Id="System.Runtime.CompilerServices.Unsafe.xml_3211662741" Source="..\ExtensionManager\bin\Build\System.Runtime.CompilerServices.Unsafe.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Directory Id="x64.2" Name="x64">
+
+                    <Component Id="Component.SQLite.Interop.dll_2248934138" Guid="8bd7d784-31d5-4536-9fe2-416a28407ee0">
+                      <File Id="SQLite.Interop.dll_2248934138" Source="..\ExtensionManager\bin\Build\x64\SQLite.Interop.dll" />
+                      <RemoveFolder Id="x64.2" On="uninstall" />
+
+                      <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                        <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                      </RegistryKey>
+                    </Component>
+
+                  </Directory>
+
+                  <Directory Id="x86.2" Name="x86">
+
+                    <Component Id="Component.SQLite.Interop.dll_1264241479" Guid="8bd7d784-31d5-4536-9fe2-416a52dcff63">
+                      <File Id="SQLite.Interop.dll_1264241479" Source="..\ExtensionManager\bin\Build\x86\SQLite.Interop.dll" />
+                      <RemoveFolder Id="x86.2" On="uninstall" />
+
+                      <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                        <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                      </RegistryKey>
+                    </Component>
+
+                  </Directory>
                 </Directory>
               </Directory>
 
@@ -103,8 +682,8 @@
 
                 <Directory Id="SUBFOLDER21" Name="ExtensionManager">
 
-                  <Component Id="Component.SUBFOLDER21.EmptyDirectory" Guid="8bd7d784-31d5-4536-9fe2-416ad3f4a7c0">
-                    <CreateFolder />
+                  <Component Id="Component.EntityFramework.dll_3269447089" Guid="8bd7d784-31d5-4536-9fe2-416ac05dce1d">
+                    <File Id="EntityFramework.dll_3269447089" Source="..\ExtensionManager\bin\Build\EntityFramework.dll" />
                     <RemoveFolder Id="SUBFOLDER21" On="uninstall" />
 
                     <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
@@ -112,11 +691,203 @@
                     </RegistryKey>
                   </Component>
 
+                  <Component Id="Component.EntityFramework.SqlServer.dll_2409018030" Guid="8bd7d784-31d5-4536-9fe2-416abf943642">
+                    <File Id="EntityFramework.SqlServer.dll_2409018030" Source="..\ExtensionManager\bin\Build\EntityFramework.SqlServer.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.EntityFramework.SqlServer.xml_3134532082" Guid="8bd7d784-31d5-4536-9fe2-416a7bef1828">
+                    <File Id="EntityFramework.SqlServer.xml_3134532082" Source="..\ExtensionManager\bin\Build\EntityFramework.SqlServer.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.EntityFramework.xml_3269512637" Guid="8bd7d784-31d5-4536-9fe2-416a8893422d">
+                    <File Id="EntityFramework.xml_3269512637" Source="..\ExtensionManager\bin\Build\EntityFramework.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.ExtensionManager.dll_799503918" Guid="8bd7d784-31d5-4536-9fe2-416a83ff954c">
+                    <File Id="ExtensionManager.dll_799503918" Source="..\ExtensionManager\bin\Build\ExtensionManager.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.ExtensionManager.dll.config_530924565" Guid="8bd7d784-31d5-4536-9fe2-416a2ba4eb37">
+                    <File Id="ExtensionManager.dll.config_530924565" Source="..\ExtensionManager\bin\Build\ExtensionManager.dll.config" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Buffers.dll_1974738671" Guid="8bd7d784-31d5-4536-9fe2-416a8aed6ec6">
+                    <File Id="System.Buffers.dll_1974738671" Source="..\ExtensionManager\bin\Build\System.Buffers.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Buffers.xml_2446335726" Guid="8bd7d784-31d5-4536-9fe2-416a82b66e88">
+                    <File Id="System.Buffers.xml_2446335726" Source="..\ExtensionManager\bin\Build\System.Buffers.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Collections.Immutable.dll_1431966599" Guid="8bd7d784-31d5-4536-9fe2-416aa7ea1db7">
+                    <File Id="System.Collections.Immutable.dll_1431966599" Source="..\ExtensionManager\bin\Build\System.Collections.Immutable.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Collections.Immutable.xml_2998836972" Guid="8bd7d784-31d5-4536-9fe2-416a467720d5">
+                    <File Id="System.Collections.Immutable.xml_2998836972" Source="..\ExtensionManager\bin\Build\System.Collections.Immutable.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Data.SQLite.dll_3090476342" Guid="8bd7d784-31d5-4536-9fe2-416ae40ddba5">
+                    <File Id="System.Data.SQLite.dll_3090476342" Source="..\ExtensionManager\bin\Build\System.Data.SQLite.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Data.SQLite.EF6.dll_3072278737" Guid="8bd7d784-31d5-4536-9fe2-416a1c2ddd6a">
+                    <File Id="System.Data.SQLite.EF6.dll_3072278737" Source="..\ExtensionManager\bin\Build\System.Data.SQLite.EF6.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Data.SQLite.Linq.dll_2610182738" Guid="8bd7d784-31d5-4536-9fe2-416a81b9ddc8">
+                    <File Id="System.Data.SQLite.Linq.dll_2610182738" Source="..\ExtensionManager\bin\Build\System.Data.SQLite.Linq.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Data.SQLite.xml_796454197" Guid="8bd7d784-31d5-4536-9fe2-416a7910b4e8">
+                    <File Id="System.Data.SQLite.xml_796454197" Source="..\ExtensionManager\bin\Build\System.Data.SQLite.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Memory.dll_2222846919" Guid="8bd7d784-31d5-4536-9fe2-416a53eaca7b">
+                    <File Id="System.Memory.dll_2222846919" Source="..\ExtensionManager\bin\Build\System.Memory.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Memory.xml_1523439531" Guid="8bd7d784-31d5-4536-9fe2-416af85d26b7">
+                    <File Id="System.Memory.xml_1523439531" Source="..\ExtensionManager\bin\Build\System.Memory.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Numerics.Vectors.dll_1217611347" Guid="8bd7d784-31d5-4536-9fe2-416ad59a4aee">
+                    <File Id="System.Numerics.Vectors.dll_1217611347" Source="..\ExtensionManager\bin\Build\System.Numerics.Vectors.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Numerics.Vectors.xml_1217545791" Guid="8bd7d784-31d5-4536-9fe2-416a82d0bf55">
+                    <File Id="System.Numerics.Vectors.xml_1217545791" Source="..\ExtensionManager\bin\Build\System.Numerics.Vectors.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Reflection.Metadata.dll_1083872396" Guid="8bd7d784-31d5-4536-9fe2-416a05db237f">
+                    <File Id="System.Reflection.Metadata.dll_1083872396" Source="..\ExtensionManager\bin\Build\System.Reflection.Metadata.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Reflection.Metadata.xml_612275341" Guid="8bd7d784-31d5-4536-9fe2-416a724ed913">
+                    <File Id="System.Reflection.Metadata.xml_612275341" Source="..\ExtensionManager\bin\Build\System.Reflection.Metadata.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Runtime.CompilerServices.Unsafe.dll_3050016980" Guid="8bd7d784-31d5-4536-9fe2-416a62b967f9">
+                    <File Id="System.Runtime.CompilerServices.Unsafe.dll_3050016980" Source="..\ExtensionManager\bin\Build\System.Runtime.CompilerServices.Unsafe.dll" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Component Id="Component.System.Runtime.CompilerServices.Unsafe.xml_1992265939" Guid="8bd7d784-31d5-4536-9fe2-416ada899135">
+                    <File Id="System.Runtime.CompilerServices.Unsafe.xml_1992265939" Source="..\ExtensionManager\bin\Build\System.Runtime.CompilerServices.Unsafe.xml" />
+
+                    <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                      <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                    </RegistryKey>
+                  </Component>
+
+                  <Directory Id="x64.3" Name="x64">
+
+                    <Component Id="Component.SQLite.Interop.dll_1204592156" Guid="8bd7d784-31d5-4536-9fe2-416accda14f8">
+                      <File Id="SQLite.Interop.dll_1204592156" Source="..\ExtensionManager\bin\Build\x64\SQLite.Interop.dll" />
+                      <RemoveFolder Id="x64.3" On="uninstall" />
+
+                      <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                        <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                      </RegistryKey>
+                    </Component>
+
+                  </Directory>
+
+                  <Directory Id="x86.3" Name="x86">
+
+                    <Component Id="Component.SQLite.Interop.dll_1175983510" Guid="8bd7d784-31d5-4536-9fe2-416a6fa32425">
+                      <File Id="SQLite.Interop.dll_1175983510" Source="..\ExtensionManager\bin\Build\x86\SQLite.Interop.dll" />
+                      <RemoveFolder Id="x86.3" On="uninstall" />
+
+                      <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
+                        <RegistryValue Value="0" Type="string" KeyPath="yes" />
+                      </RegistryKey>
+                    </Component>
+
+                  </Directory>
                 </Directory>
               </Directory>
 
               <Component Id="INSTALLDIR" Guid="8bd7d784-31d5-4536-9fe2-416ad8e6bd90">
-                <CreateFolder />
                 <RemoveFolder Id="INSTALLDIR" On="uninstall" />
 
                 <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
@@ -127,7 +898,6 @@
             </Directory>
 
             <Component Id="Revit" Guid="8bd7d784-31d5-4536-9fe2-416aff00032c">
-              <CreateFolder />
               <RemoveFolder Id="Revit" On="uninstall" />
 
               <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
@@ -138,7 +908,6 @@
           </Directory>
 
           <Component Id="Autodesk" Guid="8bd7d784-31d5-4536-9fe2-416a9436fc32">
-            <CreateFolder />
             <RemoveFolder Id="Autodesk" On="uninstall" />
 
             <RegistryKey Root="HKCU" Key="Software\WixSharp\Used">
@@ -157,46 +926,132 @@
       <Condition Level="1"><![CDATA[PROP1 = 1]]></Condition>
 
       <ComponentRef Id="Component.ExtensionManager.addin_193676428" />
-      <ComponentRef Id="INSTALLDIR" />
-      <ComponentRef Id="Revit" />
+      <ComponentRef Id="Component.EntityFramework.dll_2579713986" />
+      <ComponentRef Id="Component.EntityFramework.SqlServer.dll_522881776" />
+      <ComponentRef Id="Component.EntityFramework.SqlServer.xml_1248395828" />
+      <ComponentRef Id="Component.EntityFramework.xml_2579779502" />
+      <ComponentRef Id="Component.ExtensionManager.dll_1491066542" />
+      <ComponentRef Id="Component.ExtensionManager.dll.config_2309999600" />
+      <ComponentRef Id="Component.System.Buffers.dll_2845462254" />
+      <ComponentRef Id="Component.System.Buffers.xml_3317059311" />
+      <ComponentRef Id="Component.System.Collections.Immutable.dll_3103130256" />
+      <ComponentRef Id="Component.System.Collections.Immutable.xml_375557621" />
+      <ComponentRef Id="Component.System.Data.SQLite.dll_3369393985" />
+      <ComponentRef Id="Component.System.Data.SQLite.EF6.dll_3682955886" />
+      <ComponentRef Id="Component.System.Data.SQLite.Linq.dll_3222957233" />
+      <ComponentRef Id="Component.System.Data.SQLite.xml_1075371842" />
+      <ComponentRef Id="Component.System.Memory.dll_3347587946" />
+      <ComponentRef Id="Component.System.Memory.xml_2648180558" />
+      <ComponentRef Id="Component.System.Numerics.Vectors.dll_61027501" />
+      <ComponentRef Id="Component.System.Numerics.Vectors.xml_60961961" />
+      <ComponentRef Id="Component.System.Reflection.Metadata.dll_737656892" />
+      <ComponentRef Id="Component.System.Reflection.Metadata.xml_266059837" />
+      <ComponentRef Id="Component.System.Runtime.CompilerServices.Unsafe.dll_419641071" />
+      <ComponentRef Id="Component.System.Runtime.CompilerServices.Unsafe.xml_3656857328" />
+      <ComponentRef Id="Component.SQLite.Interop.dll_4043044750" />
+      <ComponentRef Id="Component.SQLite.Interop.dll_3484893659" />
       <ComponentRef Id="Autodesk" />
+      <ComponentRef Id="Revit" />
+      <ComponentRef Id="INSTALLDIR" />
     </Feature>
 
     <Feature Id="_2023__" Title="2023" Absent="allow" Level="1">
       <Condition Level="1"><![CDATA[PROP1 = 1]]></Condition>
 
       <ComponentRef Id="Component.ExtensionManager.addin_995918828" />
-      <ComponentRef Id="INSTALLDIR" />
-      <ComponentRef Id="Revit" />
+      <ComponentRef Id="Component.EntityFramework.dll_111780534" />
+      <ComponentRef Id="Component.EntityFramework.SqlServer.dll_1957607797" />
+      <ComponentRef Id="Component.EntityFramework.SqlServer.xml_2683121849" />
+      <ComponentRef Id="Component.EntityFramework.xml_111846074" />
+      <ComponentRef Id="Component.ExtensionManager.dll_1470914956" />
+      <ComponentRef Id="Component.ExtensionManager.dll.config_1414952529" />
+      <ComponentRef Id="Component.System.Buffers.dll_3087186058" />
+      <ComponentRef Id="Component.System.Buffers.xml_3558783115" />
+      <ComponentRef Id="Component.System.Collections.Immutable.dll_705317799" />
+      <ComponentRef Id="Component.System.Collections.Immutable.xml_2270091020" />
+      <ComponentRef Id="Component.System.Data.SQLite.dll_2929279487" />
+      <ComponentRef Id="Component.System.Data.SQLite.EF6.dll_2147888221" />
+      <ComponentRef Id="Component.System.Data.SQLite.Linq.dll_1571498044" />
+      <ComponentRef Id="Component.System.Data.SQLite.xml_635257344" />
+      <ComponentRef Id="Component.System.Memory.dll_3642297730" />
+      <ComponentRef Id="Component.System.Memory.xml_2942890342" />
+      <ComponentRef Id="Component.System.Numerics.Vectors.dll_2020359902" />
+      <ComponentRef Id="Component.System.Numerics.Vectors.xml_2020425466" />
+      <ComponentRef Id="Component.System.Reflection.Metadata.dll_1918430152" />
+      <ComponentRef Id="Component.System.Reflection.Metadata.xml_1446833097" />
+      <ComponentRef Id="Component.System.Runtime.CompilerServices.Unsafe.dll_2203195507" />
+      <ComponentRef Id="Component.System.Runtime.CompilerServices.Unsafe.xml_1145444468" />
+      <ComponentRef Id="Component.SQLite.Interop.dll_3585837730" />
+      <ComponentRef Id="Component.SQLite.Interop.dll_3151650872" />
       <ComponentRef Id="Autodesk" />
+      <ComponentRef Id="Revit" />
+      <ComponentRef Id="INSTALLDIR" />
     </Feature>
 
     <Feature Id="_2022__" Title="2022" Absent="allow" Level="1">
       <Condition Level="1"><![CDATA[PROP1 = 1]]></Condition>
 
       <ComponentRef Id="Component.ExtensionManager.addin_3315449481" />
-      <ComponentRef Id="INSTALLDIR" />
-      <ComponentRef Id="Revit" />
+      <ComponentRef Id="Component.EntityFramework.dll_1436925266" />
+      <ComponentRef Id="Component.EntityFramework.SqlServer.dll_2318031165" />
+      <ComponentRef Id="Component.EntityFramework.SqlServer.xml_3043545217" />
+      <ComponentRef Id="Component.EntityFramework.xml_1436990814" />
+      <ComponentRef Id="Component.ExtensionManager.dll_3893617338" />
+      <ComponentRef Id="Component.ExtensionManager.dll.config_2766340621" />
+      <ComponentRef Id="Component.System.Buffers.dll_3783522996" />
+      <ComponentRef Id="Component.System.Buffers.xml_4255120053" />
+      <ComponentRef Id="Component.System.Collections.Immutable.dll_2847550144" />
+      <ComponentRef Id="Component.System.Collections.Immutable.xml_119453221" />
+      <ComponentRef Id="Component.System.Data.SQLite.dll_707182482" />
+      <ComponentRef Id="Component.System.Data.SQLite.EF6.dll_1786207507" />
+      <ComponentRef Id="Component.System.Data.SQLite.Linq.dll_1257002900" />
+      <ComponentRef Id="Component.System.Data.SQLite.xml_2708127633" />
+      <ComponentRef Id="Component.System.Memory.dll_809217032" />
+      <ComponentRef Id="Component.System.Memory.xml_109809644" />
+      <ComponentRef Id="Component.System.Numerics.Vectors.dll_334289002" />
+      <ComponentRef Id="Component.System.Numerics.Vectors.xml_334223470" />
+      <ComponentRef Id="Component.System.Reflection.Metadata.dll_1948858901" />
+      <ComponentRef Id="Component.System.Reflection.Metadata.xml_1477261844" />
+      <ComponentRef Id="Component.System.Runtime.CompilerServices.Unsafe.dll_4269413782" />
+      <ComponentRef Id="Component.System.Runtime.CompilerServices.Unsafe.xml_3211662741" />
+      <ComponentRef Id="Component.SQLite.Interop.dll_2248934138" />
+      <ComponentRef Id="Component.SQLite.Interop.dll_1264241479" />
       <ComponentRef Id="Autodesk" />
+      <ComponentRef Id="Revit" />
+      <ComponentRef Id="INSTALLDIR" />
     </Feature>
 
     <Feature Id="_2021__" Title="2021" Absent="allow" Level="1">
       <Condition Level="1"><![CDATA[PROP1 = 1]]></Condition>
 
       <ComponentRef Id="Component.ExtensionManager.addin_1382365007" />
-      <ComponentRef Id="INSTALLDIR" />
-      <ComponentRef Id="Revit" />
+      <ComponentRef Id="Component.EntityFramework.dll_3269447089" />
+      <ComponentRef Id="Component.EntityFramework.SqlServer.dll_2409018030" />
+      <ComponentRef Id="Component.EntityFramework.SqlServer.xml_3134532082" />
+      <ComponentRef Id="Component.EntityFramework.xml_3269512637" />
+      <ComponentRef Id="Component.ExtensionManager.dll_799503918" />
+      <ComponentRef Id="Component.ExtensionManager.dll.config_530924565" />
+      <ComponentRef Id="Component.System.Buffers.dll_1974738671" />
+      <ComponentRef Id="Component.System.Buffers.xml_2446335726" />
+      <ComponentRef Id="Component.System.Collections.Immutable.dll_1431966599" />
+      <ComponentRef Id="Component.System.Collections.Immutable.xml_2998836972" />
+      <ComponentRef Id="Component.System.Data.SQLite.dll_3090476342" />
+      <ComponentRef Id="Component.System.Data.SQLite.EF6.dll_3072278737" />
+      <ComponentRef Id="Component.System.Data.SQLite.Linq.dll_2610182738" />
+      <ComponentRef Id="Component.System.Data.SQLite.xml_796454197" />
+      <ComponentRef Id="Component.System.Memory.dll_2222846919" />
+      <ComponentRef Id="Component.System.Memory.xml_1523439531" />
+      <ComponentRef Id="Component.System.Numerics.Vectors.dll_1217611347" />
+      <ComponentRef Id="Component.System.Numerics.Vectors.xml_1217545791" />
+      <ComponentRef Id="Component.System.Reflection.Metadata.dll_1083872396" />
+      <ComponentRef Id="Component.System.Reflection.Metadata.xml_612275341" />
+      <ComponentRef Id="Component.System.Runtime.CompilerServices.Unsafe.dll_3050016980" />
+      <ComponentRef Id="Component.System.Runtime.CompilerServices.Unsafe.xml_1992265939" />
+      <ComponentRef Id="Component.SQLite.Interop.dll_1204592156" />
+      <ComponentRef Id="Component.SQLite.Interop.dll_1175983510" />
       <ComponentRef Id="Autodesk" />
-    </Feature>
-
-    <Feature Id="Complete" Title="Complete" Absent="allow" Level="1">
-      <ComponentRef Id="Component.SUBFOLDER24.EmptyDirectory" />
-      <ComponentRef Id="Component.SUBFOLDER23.EmptyDirectory" />
-      <ComponentRef Id="Component.SUBFOLDER22.EmptyDirectory" />
-      <ComponentRef Id="Component.SUBFOLDER21.EmptyDirectory" />
-      <ComponentRef Id="INSTALLDIR" />
       <ComponentRef Id="Revit" />
-      <ComponentRef Id="Autodesk" />
+      <ComponentRef Id="INSTALLDIR" />
     </Feature>
 
   </Product>

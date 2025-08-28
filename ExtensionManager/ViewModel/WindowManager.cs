@@ -294,8 +294,9 @@ namespace ExtensionManager.ViewModel
 
             // Создание столбцов и заполнение данными
             CreateColumns(dgv);
-            foreach (var cmd in CommandManager.CommandsDictionary[tabName])
+            foreach (var cmd in CommandManager.CommandsDictionary[tabName].OrderBy(cmd => cmd.CmdName))
                 AddRowToDataGridView(dgv, cmd.CmdCode, cmd.CmdName, cmd.CmdImage);
+
 
             // Обработчики событий для выполнения команд и отображения описания
             dgv.CellClick += (s, e) =>

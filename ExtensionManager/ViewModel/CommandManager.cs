@@ -4,11 +4,11 @@ using ExtensionManager.Infrastructure;
 using ExtensionManager.Model;
 using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Windows.Forms;
 using static ExtensionManager.Model.Const;
 
 namespace ExtensionManager.ViewModel
@@ -19,9 +19,6 @@ namespace ExtensionManager.ViewModel
     /// </summary>
     public class CommandManager
     {
-        /// <summary>Приложение Revit для выполнения команд</summary>
-        public UIApplication UiApp { get; set; }
-
         /// <summary>Все загруженные типы команд из сборок</summary>
         public List<Type> AllTypes = new List<Type>();
 
@@ -31,59 +28,65 @@ namespace ExtensionManager.ViewModel
         /// <summary>Словарь команд, сгруппированных по названиям вкладок</summary>
         public Dictionary<string, List<Command>> CommandsDictionary = new Dictionary<string, List<Command>>();
 
-        /// <summary>Путь к папке с DLL-файлами плагинов</summary>
-        public string FolderDllPath { get; set; }
+        private readonly AssemblyLoader loader;
+        internal string FolderPath { get; }
+        public ConfigManager ConfigManager { get; }
 
-        /// <summary>Текущий путь к обрабатываемой папке</summary>
-        public string FolderPath { get; set; }
-
-        /// <summary>Внешнее событие для выполнения команд в контексте Revit</summary>
-        public ExternalEvent ExternalEvent { get; set; }
-
-        /// <summary>Менеджер конфигурации для получения настроек команд</summary>
-        public ConfigManager ConfigManager { get; set; }
-
-        /// <summary>
-        /// Инициализирует менеджер команд и загружает команды из указанной папки.
-        /// </summary>
-        /// <param name="uiApp">Приложение Revit</param>
-        /// <param name="folderDllPath">Путь к папке с DLL</param>
-        /// <param name="folderPath">Путь к обрабатываемой папке</param>
-        /// <param name="commandConfigManager">Менеджер конфигурации</param>
-        public CommandManager(UIApplication uiApp, string folderDllPath, string folderPath, ConfigManager commandConfigManager)
+        private CommandManager(string folderPath, string sharedSource, ConfigManager config)
         {
-            UiApp = uiApp;
-            FolderDllPath = folderDllPath;
+            loader = new AssemblyLoader(folderPath, config.VersionedFolderDllPath, sharedSource);
             FolderPath = folderPath;
-            ConfigManager = commandConfigManager;
-
-            // Загружаем команды из сборок
-            GetExternalCommandsFromAssembly(FolderDllPath, FolderPath);
-
-            // Создаем обработчик внешних событий
-            var eventHandler = new Handler(this);
-            ExternalEvent = ExternalEvent.Create(eventHandler);
+            ConfigManager = config;
         }
 
-        /// <summary>
-        /// Обновляет список команд из указанной папки.
-        /// Очищает все существующие данные и загружает заново.
-        /// </summary>
-        /// <param name="folderPath">Новый путь к папке для сканирования</param>
-        public void Refresh(string folderPath)
+        public static Result Load(UIApplication uiApp, out CommandManager manager, ref string message,
+            IWin32Window owner = null, bool chooseFolder = false)
         {
-            // Очищаем все коллекции
-            AllTypes.Clear();
-            AllCommands.Clear();
-            CommandsDictionary.Clear();
-            FolderPath = folderPath;
+            manager = null;
+            try
+            {
+                var settingsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                    UserConfigFile.FolderName, UserConfigFile.Name);
+                var config = new ConfigManager(uiApp.Application.VersionNumber, settingsPath);
+                var activeFolder = WindowManager.ActiveFolder;
+                if (!config.SelectSource(chooseFolder, owner, activeFolder))
+                    return Result.Cancelled;
 
-            // Заново загружаем команды
-            GetExternalCommandsFromAssembly(FolderDllPath, FolderPath);
+                var folder = TempFiles.CreateTemp(config.VersionedFolderDllPath, owner, out var sharedSource);
+                if (folder == null)
+                    return Result.Cancelled;
+                config.GetDllSettings(folder);
 
-            // Пересоздаем обработчик событий
-            var eventHandler = new Handler(this);
-            ExternalEvent = ExternalEvent.Create(eventHandler);
+                var candidate = new CommandManager(folder, sharedSource, config);
+                var errors = candidate.DiscoverCommands(out bool inspectedAnyCommand);
+                if (errors.Count > 0)
+                {
+                    var details = string.Join(Environment.NewLine, errors.Distinct());
+                    if (!inspectedAnyCommand)
+                        throw new InvalidDataException(details);
+                    MessageBox.Show(owner, details, "Часть плагинов не загружена",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+
+                if (chooseFolder || activeFolder == null)
+                    config.CommitFolder();
+                manager = candidate;
+                try
+                {
+                    PluginStatisticsService.Initialize(config.FolderDllPath, config.TotalLogPluginWorkToDb && config.LogPluginWorkToDb);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(owner, ex.Message, "Плагины загружены. Статистика недоступна",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                return Result.Succeeded;
+            }
+            catch (Exception ex)
+            {
+                message = $"Не удалось загрузить папку плагинов. {ex.Message}";
+                return Result.Failed;
+            }
         }
 
         /// <summary>
@@ -98,111 +101,96 @@ namespace ExtensionManager.ViewModel
                 .FirstOrDefault(c => string.Equals(c.CmdCode, commandCode, StringComparison.OrdinalIgnoreCase));
         }
 
-        /// <summary>
-        /// Выполняет команду по её коду.
-        /// Находит тип команды, создает экземпляр и запускает выполнение.
-        /// </summary>
-        /// <param name="commandCode">Код команды (FullName типа)</param>
-        public void RunCommand(string commandCode)
+        public void RunCommand(UIApplication app, string commandCode)
         {
-            // Находим модель команды
+            // ExternalEvent supplies a UIApplication, while IExternalCommand requires ExternalCommandData.
+            using var data = (ExternalCommandData)Activator.CreateInstance(typeof(ExternalCommandData), nonPublic: true);
+            data.Application = app;
+            data.View = app.ActiveUIDocument?.ActiveView;
+            data.JournalData = new Dictionary<string, string>();
+            using var elements = new ElementSet();
+            string message = string.Empty;
+            var result = RunCommand(commandCode, data, ref message, elements);
+            if (result == Result.Failed)
+                TaskDialog.Show("Ошибка", string.IsNullOrWhiteSpace(message) ? "Плагин сообщил об ошибке." : message);
+            else if (result == Result.Cancelled && !string.IsNullOrWhiteSpace(message))
+                TaskDialog.Show("Команда отменена", message);
+        }
+
+        internal Result RunCommand(string commandCode, ExternalCommandData data, ref string message, ElementSet elements)
+        {
             var commandInfo = FindCommand(commandCode);
             if (commandInfo == null)
             {
-                TaskDialog.Show("Ошибка", $"Команда с кодом '{commandCode}' не найдена.");
-                return;
+                message = $"Команда с кодом '{commandCode}' не найдена.";
+                return Result.Failed;
             }
 
             // Создаем экземпляр IExternalCommand по типу
             var commandType = AllTypes.FirstOrDefault(x => x.FullName == commandCode);
             if (commandType == null)
             {
-                TaskDialog.Show("Ошибка", $"Тип команды '{commandCode}' не найден.");
-                return;
+                message = $"Тип команды '{commandCode}' не найден.";
+                return Result.Failed;
             }
 
             var commandInstance = (IExternalCommand)Activator.CreateInstance(commandType);
 
-            // Подготовка данных и выполнений команды
-            ExternalCommandData commandData = Create(UiApp);
-            string message = string.Empty;
-            ElementSet elements = null;
-
-            // Выполняем команду и обрабатываем результат
-            Result result = commandInstance.Execute(commandData, ref message, elements);
-            if (result != Result.Succeeded)
-            {
-                TaskDialog.Show("Ошибка", message);
-            }
-        }
-
-        /// <summary>
-        /// Создает экземпляр ExternalCommandData используя рефлексию для доступа к непубличному конструктору.
-        /// </summary>
-        /// <param name="uiApplication">Приложение Revit для привязки к данным команды</param>
-        /// <returns>Настроенный экземпляр ExternalCommandData</returns>
-        public ExternalCommandData Create(UIApplication uiApplication)
-        {
-            // Находим тип ExternalCommandData и его непубличный конструктор
-            Type externalCommandDataType = typeof(ExternalCommandData);
-            ConstructorInfo constructor = externalCommandDataType
-                .GetConstructors(BindingFlags.NonPublic | BindingFlags.Instance)
-                .FirstOrDefault();
-
-            if (constructor is null)
-                throw new InvalidOperationException("Не удалось найти конструктор ExternalCommandData.");
-
-            // Создаем и настраиваем ExternalCommandData
-            var data = (ExternalCommandData)constructor.Invoke(null);
-            PropertyInfo applicationProperty = externalCommandDataType.GetProperty(
-                PropertyNames.Application,
-                BindingFlags.Public | BindingFlags.Instance);
-
-            if (applicationProperty == null || !applicationProperty.CanWrite)
-                throw new InvalidOperationException("Не удалось установить свойство Application.");
-
-            applicationProperty.SetValue(data, uiApplication);
-            return data;
+            return commandInstance.Execute(data, ref message, elements);
         }
 
         /// <summary>
         /// Загружает все команды IExternalCommand из DLL-файлов в указанной папке и подпапках.
         /// </summary>
-        /// <param name="folderDllPath">Базовый путь к папке с DLL</param>
-        /// <param name="folderPath">Путь к сканируемой папке</param>
-        private void GetExternalCommandsFromAssembly(string folderDllPath, string folderPath)
+        private List<string> DiscoverCommands(out bool inspectedAnyCommand)
         {
-            try
+            inspectedAnyCommand = false;
+            var errors = new List<string>();
+            var directories = new[] { FolderPath }.Concat(Directory.GetDirectories(FolderPath));
+            foreach (var directory in directories)
             {
-                // Собираем все DLL-файлы из папки и подпапок
-                var dllFiles = Directory.GetFiles(folderPath, "*.dll");
-                var subFolders = Directory.GetDirectories(folderPath);
-                foreach (var sub in subFolders)
+                foreach (var file in Directory.GetFiles(directory, "*.dll"))
                 {
-                    dllFiles = dllFiles.Concat(Directory.GetFiles(sub, "*.dll")).ToArray();
+                    var name = file.Substring(FolderPath.Length + 1);
+                    try
+                    {
+                        var assembly = loader.LoadPlugin(file);
+                        if (assembly == null)
+                            continue;
+                        Type[] types;
+                        try
+                        {
+                            types = assembly.GetTypes();
+                        }
+                        catch (ReflectionTypeLoadException ex)
+                        {
+                            types = ex.Types;
+                            foreach (var error in ex.LoaderExceptions.Where(error => error != null))
+                                errors.Add($"{name}: {error.Message}");
+                        }
+                        foreach (var type in types.Where(t => t != null && !t.IsAbstract && typeof(IExternalCommand).IsAssignableFrom(t)))
+                        {
+                            AllTypes.Add(type);
+                            try
+                            {
+                                FillCommandsDictionaryAndList(type, assembly);
+                                // Команды без вкладки также доступны в списке для настройки config.xml.
+                                inspectedAnyCommand = true;
+                            }
+                            catch (Exception ex)
+                            {
+                                errors.Add($"{name} ({type.FullName}): {ex.GetBaseException().Message}");
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        errors.Add($"{name}: {ex.GetBaseException().Message}");
+                    }
                 }
-
-                // Обрабатываем каждый DLL-файл
-                foreach (var dllFile in dllFiles)
-                {
-                    var assembly = new AssemblyLoader().LoadAssemblyWithDependencies(folderDllPath, dllFile);
-                    var externalCommands = assembly.GetTypes()
-                        .Where(t => typeof(IExternalCommand).IsAssignableFrom(t) && !t.IsAbstract);
-
-                    AllTypes.AddRange(externalCommands);
-
-                    // Заполняем словарь команд для каждого найденного типа
-                    foreach (var type in externalCommands)
-                        FillCommandsDictionaryAndList(type, assembly);
-                }
-
-                // Сортируем словарь команд
-                SortCommandsDictionary();
             }
-            catch
-            {
-                // Игнорируем ошибки загрузки
-            }
+            SortCommandsDictionary();
+            return errors;
         }
 
         /// <summary>
@@ -241,7 +229,7 @@ namespace ExtensionManager.ViewModel
 
             // Загружаем изображение команды
             Image image = Properties.Resources.imgPlaceholder;
-            if (ConfigManager.CommamdConfigDictionary.ContainsKey(type.FullName))
+            if (!string.IsNullOrWhiteSpace(commandImage) && ConfigManager.CommamdConfigDictionary.ContainsKey(type.FullName))
             {
                 // Загружаем изображение из файла конфигурации
                 var path = Path.Combine(FolderPath, CmdConfigFile.ImageFolderName, commandImage);
@@ -255,7 +243,7 @@ namespace ExtensionManager.ViewModel
                     catch { }
                 }
             }
-            else if (!string.IsNullOrEmpty(commandImage))
+            else if (!string.IsNullOrWhiteSpace(commandImage))
             {
                 // Загружаем изображение из ресурсов сборки
                 using var stream = assembly.GetManifestResourceStream(commandImage);
@@ -268,7 +256,7 @@ namespace ExtensionManager.ViewModel
             AllCommands.Add(command);
 
             // Добавляем команду во все указанные вкладки (разделенные символом |)
-            foreach (var tab in tabName.Split('|'))
+            foreach (var tab in tabName.Split('|').Select(name => name.Trim()).Where(name => name.Length > 0).Distinct())
             {
                 if (!CommandsDictionary.ContainsKey(tab))
                     CommandsDictionary[tab] = new List<Command>();

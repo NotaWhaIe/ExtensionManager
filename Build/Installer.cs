@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using ExtensionManager;
 using WixSharp;
 
@@ -8,14 +9,11 @@ namespace Build
 {
     class Installer
     {
-        private static string version = Properties.Version;
-
         static void Main(string[] args)
         {
-            var relativeAddinPath = Properties.AddinPath;
-            var relativeDllFolder = Properties.DllFolder;
-            var addin_file = Path.GetFullPath(relativeAddinPath);
-            var source_dll_folder = Path.GetFullPath(relativeDllFolder);
+            var buildDirectory = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"..\.."));
+            var addin_file = Path.Combine(buildDirectory, Properties.AddinPath);
+            var source_dll_folder = Path.GetFullPath(Path.Combine(buildDirectory, Properties.DllFolder));
             var subfolder_name = Properties.SubfolderName;
 
             var feature21 = new Feature("2021")
@@ -67,9 +65,10 @@ namespace Build
 
             project.GUID = new Guid(Properties.Guid);
             project.OutFileName = Properties.ProjectName;
-            project.Version = new Version(version);
+            var version = AssemblyName.GetAssemblyName(Path.Combine(source_dll_folder, "ExtensionManager.Logic.dll")).Version;
+            project.Version = new Version(version.Major, version.Minor, version.Build);
             project.UI = WUI.WixUI_FeatureTree;
-            project.OutDir = Properties.OutputDir;
+            project.OutDir = Path.GetFullPath(Path.Combine(buildDirectory, Properties.OutputDir));
             project.InstallPrivileges = InstallPrivileges.limited;
 
             try
@@ -79,7 +78,8 @@ namespace Build
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error creating MSI: {ex.Message}");
+                Console.Error.WriteLine($"Error creating MSI: {ex.Message}");
+                Environment.ExitCode = 1;
             }
         }
 

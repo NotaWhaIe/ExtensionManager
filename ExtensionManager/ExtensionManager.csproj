@@ -9,7 +9,7 @@
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>ExtensionManager</RootNamespace>
-    <AssemblyName>ExtensionManager</AssemblyName>
+    <AssemblyName>ExtensionManager.Logic</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <LangVersion>12.0</LangVersion>
     <FileAlignment>512</FileAlignment>
@@ -28,7 +28,7 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Build|AnyCPU'">
     <OutputPath>bin\Build\</OutputPath>
-    <PlatformTarget>AnyCPU</PlatformTarget>
+    <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
   <PropertyGroup>
     <SignAssembly>false</SignAssembly>
@@ -120,9 +120,9 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Model\Commands\AllCommandsInFolder.cs" />
-    <Compile Include="Infrastructure\App.cs" />
-    <Compile Include="Infrastructure\AssemblyLoader.cs" />
     <Compile Include="Model\Commands\RepeatLastCommand.cs" />
+    <ProjectReference Include="..\ExtensionManager.Host\ExtensionManager.Host.csproj"><Project>{34C87EA4-01DE-4352-B836-E18648B78A93}</Project><Name>ExtensionManager.Host</Name></ProjectReference>
+    <Compile Include="View\PluginFolderPicker.cs" />
     <Compile Include="Model\ConfigManager.cs" />
     <Compile Include="Model\Const.cs" />
     <Compile Include="Properties\Resources.Designer.cs">
@@ -147,19 +147,12 @@
     </Compile>
     <Compile Include="Infrastructure\PluginStatisticsService.cs" />
     <Compile Include="Model\TempFiles.cs" />
-    <Compile Include="Model\UserSettings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-      <DependentUpon>UserSettings.settings</DependentUpon>
-    </Compile>
     <Compile Include="ViewModel\WindowManager.cs" />
     <Compile Include="Model\Command.cs" />
     <Compile Include="ViewModel\CommandManager.cs" />
-    <Compile Include="Model\GlobComandName.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="View\TabsSelectionForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
+    <Compile Include="View\TabSettingsPanel.cs" />
+    <Compile Include="View\RoleSwitch.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="View\AllCommandsInFolder\AllCommandsInFolder.resx">
@@ -174,9 +167,6 @@
       <Generator>PublicResXFileCodeGenerator</Generator>
       <SubType>Designer</SubType>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
-    <EmbeddedResource Include="View\TabsSelectionForm.resx">
-      <DependentUpon>TabsSelectionForm.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
@@ -228,12 +218,6 @@
   </ItemGroup>
   <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <PropertyGroup>
-    <PostBuildEvent>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "&amp; '$(ProjectDir)Infrastructure\SignResources\Sign-Dll.ps1' -ProjectDir '$(ProjectDir)' -Configuration '$(Configuration)'"
-
-REM Копирование .addin-файла в папку Revit Addins
-xcopy /Y /F "$(ProjectDir)Infrastructure\ExtensionManager.addin" "%25APPDATA%25\Autodesk\Revit\Addins\2022\"</PostBuildEvent>
-  </PropertyGroup>
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>
       <ErrorText>Данный проект ссылается на пакеты NuGet, отсутствующие на этом компьютере. Используйте восстановление пакетов NuGet, чтобы скачать их.  Дополнительную информацию см. по адресу: http://go.microsoft.com/fwlink/?LinkID=322105. Отсутствует следующий файл: {0}.</ErrorText>

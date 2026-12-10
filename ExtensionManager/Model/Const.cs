@@ -1,25 +1,7 @@
-﻿using System;
-using System.Reflection;
-using Autodesk.Revit.DB;
-using Autodesk.Revit.UI;
-
-namespace ExtensionManager.Model
+﻿namespace ExtensionManager.Model
 {
     public static class Const
     {
-        public static UIApplication UiApplication { get; set; }
-        public static UIDocument UiDocument { get => UiApplication.ActiveUIDocument; }
-        public static Document Document { get => UiDocument.Document; }
-
-        public static void Initialize(ExternalCommandData commandData)
-        {
-            UiApplication = commandData.Application;
-        }
-
-        public static class PropertyNames
-        {
-            public static string Application = "Application";
-        }
         public static class DllFields
         {
             public static string Name = "IS_NAME";
@@ -36,30 +18,11 @@ namespace ExtensionManager.Model
             public static string XmlExceptionTabs = "ExceptionTabs";
             public static string XmlPost = "Post";// Прописываем права доступа:
             public static string DefaultPost = "user";// Устанавливается по умолчанию для всех пользователей при установке
-            public static string ManagerPost = "admin";// Нужно самостоятельно в userConfig.xml поменять, чтоб отображались вкладки начинающиеся с #
+            public static string ManagerPost = "admin";
             public static string XmlLogPluginWorkToDb = "LogPluginWorkToDb";  // Управление логированием запуска плагина в BD
             public static bool DefaultLogPluginWorkToDb = true;// Устанавливается по умолчанию для всех пользователей при установке
             public static string NotLogPluginWorkToDb = "false";// Нужно самостоятельно в userConfig.xml поменять, чтоб информация о запущенных плагинах не записывалась в BD
             public static string DefaultFolderDllPath = @"\\krost.local\files\Файлообмен\Никифоров\Revit_PlugIns";
-        }
-        public static class AppProperties
-        {
-            public static string Guid = "7E402A4C-D611-45B3-995F-0CE2A4726A28";
-
-            static readonly Version v = Assembly.GetExecutingAssembly().GetName().Version;
-            public static string PanelName = $"v{v.Major}.{v.Minor}.{v.Build}";//Версия сборки приложения
-
-            public static string ButtonNameExtensionManager = "Менеджер \nплагинов";
-            public static string AssemblyNameExtensionManager = "ExtensionManager.Model.Commands.ExtensionManager";
-            public static string LargeImageExtensionManager = "ExtensionManager.View.Resources.robot32.png";
-            public static string SmallImageExtensionManager = "ExtensionManager.View.Resources.robot16.png";
-            public static string ToolTipExtensionManager = "Запустить менеджер плагинов";
-
-            public static string ButtonNameRepeatLastCommand = "Запуск последнего плагина";
-            public static string AssemblyNameRepeatLastCommand = "ExtensionManager.Model.Commands.RepeatLastCommand";
-            public static string LargeImageRepeatLastCommand = "ExtensionManager.View.Resources.replay32.png";
-            public static string ToolTipRepeatLastCommand = "Повторный запуск последнего запущенного плагина";
-
         }
         public static class CmdConfigFile
         {

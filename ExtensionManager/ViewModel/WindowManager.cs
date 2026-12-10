@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Drawing;
-using System.IO;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Windows.Forms;
@@ -16,56 +16,51 @@ namespace ExtensionManager.ViewModel
     /// </summary>
     public class WindowManager
     {
-        /// <summary>Данные команды Revit для выполнения плагинов</summary>
-        public ExternalCommandData CommandData { get; }
-
-        /// <summary>Менеджер команд для управления плагинами</summary>
-        public CommandManager CommandManager { get; }
-
-        /// <summary>Менеджер конфигурации для настроек приложения</summary>
-        public ConfigManager ConfigManager { get; }
-
-        /// <summary>Управление временными файлами плагинов</summary>
-        public TempFiles TempFiles { get; }
-
-        /// <summary>Приложение Revit</summary>
-        public UIApplication UiApp { get; }
-
-        /// <summary>Главная форма приложения</summary>
-        public ExtensionManagerForm Window { get; }
-
-        /// <summary>Внешнее событие для выполнения команд в контексте Revit</summary>
-        public ExternalEvent ExternalEvent => CommandManager.ExternalEvent;
-
-        /// <summary>
-        /// Инициализирует менеджер окон и создает пользовательский интерфейс.
-        /// </summary>
-        /// <param name="commandData">Данные команды Revit</param>
-        /// <param name="commandManager">Менеджер команд плагинов</param>
-        /// <param name="configManager">Менеджер конфигурации</param>
-        /// <param name="tempFiles">Управление временными файлами</param>
-        /// <param name="uiApp">Приложение Revit</param>
-        public WindowManager(
-            ExternalCommandData commandData,
-            CommandManager commandManager,
-            ConfigManager configManager,
-            TempFiles tempFiles,
-            UIApplication uiApp)
+        private static WindowManager active;
+        internal static string ActiveFolder => active?.ConfigManager.FolderDllPath;
+        private readonly Handler handler;
+        private CommandManager CommandManager { get; set; }
+        private ConfigManager ConfigManager => CommandManager.ConfigManager;
+        private ExtensionManagerForm Window { get; }
+        public static bool TryActivate()
         {
-            CommandData = commandData;
+            if (active == null) return false;
+            var form = active.Window;
+            if (form.WindowState == FormWindowState.Minimized)
+                form.WindowState = FormWindowState.Normal;
+            form.Activate();
+            return true;
+        }
+
+        private sealed class RevitWindow : IWin32Window
+        {
+            public IntPtr Handle { get; }
+            public RevitWindow(IntPtr handle) => Handle = handle;
+        }
+
+        public WindowManager(UIApplication app, CommandManager commandManager)
+        {
             CommandManager = commandManager;
-            ConfigManager = configManager;
-            TempFiles = tempFiles;
-            UiApp = uiApp;
-
-            // Подписка на изменение настроек для обновления UI
-            ConfigManager.SettingsChanged += OnSettingsChanged;
-
-            // Создание формы и её инициализация
             Window = new ExtensionManagerForm();
-            InitializeWindow();
-            CreateTabs();
-            Window.ShowDialog();
+            try
+            {
+                handler = new Handler(app, Window.Dispose, () => SetControlsEnabled(true));
+                Window.Disposed += (s, e) =>
+                {
+                    if (active == this) active = null;
+                    handler.Close();
+                };
+                InitializeWindow();
+                CreateTabs();
+                active = this;
+                Window.Show(new RevitWindow(app.MainWindowHandle));
+                AllCommandsInFolderWindow.RefreshOpenLists(commandManager.AllTypes);
+            }
+            catch
+            {
+                Window.Dispose();
+                throw;
+            }
         }
 
         /// <summary>
@@ -73,120 +68,152 @@ namespace ExtensionManager.ViewModel
         /// </summary>
         private void InitializeWindow()
         {
-            // Настройка заголовка окна с версией приложения
-            var version = Assembly.GetExecutingAssembly().GetName().Version;
-            Window.Text = $"{AppProperties.ButtonNameExtensionManager} v{version.Major}.{version.Minor}.{version.Build}";
+            UpdateFolderDisplay();
             Window.groupBox1.Text = "Информация о плагине";
             Window.tabControl.Font = new Font("Microsoft Sans Serif", 10, FontStyle.Regular);
 
             // Настройка кнопок панели инструментов
-            Window.toolStripButton1.Click += (s, e) => SelectPluginFolder();
+            Window.toolStripButton1.Click += (s, e) => Submit(app => ReloadPlugins(app, true));
             Window.toolStripButton1.Text = "Выбрать папку с плагинами";
 
             Window.toolStripButton2.Click += (s, e) => OpenGitHub();
             Window.toolStripButton2.Text = "Инструкция";
 
-            Window.toolStripButton3.Click += (s, e) => RefreshPlugins();
+            Window.toolStripButton3.Click += (s, e) => Submit(app => ReloadPlugins(app, false));
             Window.toolStripButton3.Text = "Обновить";
 
             Window.toolStripButton4.Click += (s, e) => ShowCommandsList();
             Window.toolStripButton4.Text = "Список плагинов в папке";
 
-            Window.toolStripButton5.Click += (s, e) => ShowTabList();
-            Window.toolStripButton5.Text = "Настроить вкладки";
+            Window.toolStripButton5.Click += (s, e) =>
+            {
+                if (!Window.SettingsPanel.Visible) DisplaySettings();
+                Window.ToggleSettings();
+            };
+            Window.toolStripButton5.Text = Ui.ConfigureTabs;
+            Window.SettingsPanel.Tabs.ItemCheck += OnTabCheck;
+            Window.SettingsPanel.Administrator.CheckedChanged += OnRoleChanged;
 
             // Обработка кликов по ссылкам в описании плагинов
             Window.richTextBox1.LinkClicked += RichTextBox1_LinkClicked;
         }
 
-        /// <summary>
-        /// Отображает диалог для настройки видимости вкладок.
-        /// Позволяет пользователю скрывать/показывать вкладки с плагинами.
-        /// </summary>
-        private void ShowTabList()
+        private IEnumerable<string> AvailableTabs => CommandManager.CommandsDictionary.Keys.Where(ConfigManager.IsTabAvailable);
+
+        private void DisplaySettings() =>
+            Window.SettingsPanel.Display(ConfigManager.IsAdministrator, AvailableTabs, ConfigManager.HiddenTabs);
+
+        private void OnTabCheck(object sender, ItemCheckEventArgs e)
         {
-            // Собираем все имена вклад
-            var allTabs = CommandManager.CommandsDictionary.Keys.ToList();
-
-            // Получаем список скрытых из конфига
-            var hiddenTabs = (ConfigManager.ExceptionTabs ?? string.Empty)
-                .Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries)
-                .ToList();
-
-            // Для выбора передаём только те вкладки, что НЕ содержат '#'
-            var selectableTabs = allTabs
-                .Where(name => !name.Contains('#'))
-                .ToList();
-
-            using var form = new TabsSelectionForm(selectableTabs, hiddenTabs) { TopMost = true };
-            form.ShowDialog();
-
-            // Скрытые вкладки среди selectableTabs: те, что пользователь снял
-            var newlyHidden = selectableTabs
-                .Where(tab => !form.SelectedTabs.Contains(tab))
-                .ToList();
-
-            // Обновляем ExceptionTabs только списком вновь скрытых (без #)
-            ConfigManager.ExceptionTabs = string.Join(";", newlyHidden);
-            ConfigManager.SaveUserConfig();
-            OnSettingsChanged();
+            if (Window.SettingsPanel.IsUpdating) return;
+            var name = (string)Window.SettingsPanel.Tabs.Items[e.Index];
+            try { ConfigManager.SetTabVisible(name, e.NewValue == CheckState.Checked); }
+            catch (Exception ex)
+            {
+                e.NewValue = e.CurrentValue;
+                ShowSettingsError(ex);
+                return;
+            }
+            Window.SettingsPanel.SyncOtherChecks(e.Index, ConfigManager.HiddenTabs);
+            SyncVisibleTabs();
         }
 
-        /// <summary>
-        /// Обрабатывает изменение настроек - пересоздает вкладки интерфейса.
-        /// </summary>
-        private void OnSettingsChanged()
+        private void OnRoleChanged(object sender, EventArgs e)
         {
-            Window.tabControl.TabPages.Clear();
+            if (Window.SettingsPanel.IsUpdating) return;
+            try
+            {
+                ConfigManager.SetAdministrator(Window.SettingsPanel.Administrator.Checked);
+            }
+            catch (Exception ex)
+            {
+                ShowSettingsError(ex);
+            }
+            Window.SetRole(ConfigManager.IsAdministrator);
+            DisplaySettings();
+            SyncVisibleTabs();
+        }
+
+        private void ShowSettingsError(Exception ex) =>
+            MessageBox.Show(Window, ex.Message, "Не удалось сохранить настройки",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+        private void RebuildTabs()
+        {
+            var selected = Window.tabControl.SelectedTab?.Text;
+            while (Window.tabControl.TabCount > 0)
+            {
+                var page = Window.tabControl.TabPages[0];
+                Window.tabControl.TabPages.Remove(page);
+                page.Dispose();
+            }
+            Window.richTextBox1.Clear();
             CreateTabs();
+            var restored = Window.tabControl.TabPages.Cast<TabPage>().FirstOrDefault(page => page.Text == selected);
+            if (restored != null)
+                Window.tabControl.SelectedTab = restored;
         }
 
-        /// <summary>
-        /// Открывает диалог выбора папки с плагинами и обновляет интерфейс.
-        /// </summary>
-        private void SelectPluginFolder()
+        private void Submit(Action<UIApplication> request)
         {
-            if (ConfigManager.SetPathToUserConfigFileDialog())
-                ReloadPluginsAndTabs();
+            if (handler.IsBusy) return;
+            try
+            {
+                if (handler.Raise(request))
+                    SetControlsEnabled(false);
+                else
+                    MessageBox.Show(Window, "Revit занят. Повторите действие.", "Менеджер плагинов");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(Window, ex.Message, "Менеджер плагинов");
+            }
         }
 
-        /// <summary>
-        /// Перезагружает плагины из папки и пересоздает вкладки интерфейса.
-        /// Обновляет временные файлы, настройки команд и UI.
-        /// </summary>
-        private void ReloadPluginsAndTabs()
+        private void SetControlsEnabled(bool enabled)
         {
-            TempFiles.CreateTemp(Path.Combine(ConfigManager.FolderDllPath, Const.UiApplication.Application.VersionNumber));
-            ConfigManager.GetDllSettings(TempFiles.TempDirectory);
-            CommandManager.Refresh(TempFiles.TempDirectory);
-            Window.tabControl.TabPages.Clear();
-            CreateTabs();
+            Window.tabControl.Enabled = enabled;
+            Window.toolStrip1.Enabled = enabled;
+            Window.SettingsPanel.Enabled = enabled;
         }
 
-        /// <summary>
-        /// Обновляет список плагинов из текущей папки.
-        /// </summary>
-        private void RefreshPlugins()
+        private void ReloadPlugins(UIApplication app, bool chooseFolder)
         {
-            ConfigManager.ReloadUserSettings();
-            ReloadPluginsAndTabs();
+            string message = null;
+            var result = CommandManager.Load(app, out var candidate, ref message, Window, chooseFolder);
+            if (Window.IsDisposed) return;
+            if (result == Result.Failed)
+                MessageBox.Show(Window, message, "Загрузка плагинов", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            if (result != Result.Succeeded)
+                return;
+
+            UpdateOpenWindows(candidate, refreshMainWindow: true);
         }
 
-        /// <summary>
-        /// Показывает окно со списком всех команд в папке плагинов.
-        /// </summary>
+        internal static void UpdateOpenWindows(CommandManager candidate, bool refreshMainWindow = false)
+        {
+            if (active != null && (refreshMainWindow ||
+                !string.Equals(active.CommandManager.FolderPath, candidate.FolderPath, StringComparison.OrdinalIgnoreCase)))
+            {
+                active.CommandManager = candidate;
+                active.UpdateFolderDisplay();
+                active.DisplaySettings();
+                active.RebuildTabs();
+            }
+            AllCommandsInFolderWindow.RefreshOpenLists(candidate.AllTypes);
+        }
+
+        private void UpdateFolderDisplay()
+        {
+            Window.SetRole(ConfigManager.IsAdministrator);
+            var version = Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
+            Window.Text = $"Менеджер плагинов v{version} — {ConfigManager.VersionedFolderDllPath}";
+            Window.toolStripButton1.ToolTipText = $"Выбрать папку с плагинами\n{ConfigManager.VersionedFolderDllPath}";
+        }
+
         private void ShowCommandsList()
         {
-            var cmd = new Model.Commands.AllCommandsInFolder();
-            string message = null;
-            var elements = new Autodesk.Revit.DB.ElementSet();
-            var result = cmd.Execute(CommandData, ref message, elements);
-            if (result != Result.Succeeded)
-            {
-                MessageBox.Show(
-                    $"Команда AllCommandsInFolder завершилась с ошибкой:{Environment.NewLine}{message}",
-                    "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            AllCommandsInFolderWindow.ShowCommands(CommandManager.AllTypes, Window);
         }
 
         /// <summary>
@@ -213,33 +240,41 @@ namespace ExtensionManager.ViewModel
         /// Создает вкладки с командами плагинов на основе словаря команд.
         /// Учитывает настройки видимости вкладок и права доступа пользователя.
         /// </summary>
-        public void CreateTabs()
+        public void CreateTabs() => SyncVisibleTabs();
+
+        private void SyncVisibleTabs()
         {
-            if (CommandManager.CommandsDictionary == null)
-                return;
-
-            foreach (var tab in CommandManager.CommandsDictionary)
+            var visible = AvailableTabs.Where(name => !ConfigManager.HiddenTabs.Contains(name)).ToList();
+            var pages = Window.tabControl.TabPages;
+            var selected = pages.Count == 0 ? null : Window.tabControl.SelectedTab;
+            foreach (var page in pages.Cast<TabPage>().Where(p => !visible.Contains(p.Text)).ToArray())
             {
-                // Определяем видимость вкладки на основе настроек и прав пользователя
-                bool include = string.Equals(ConfigManager.Post, UserConfigFile.ManagerPost, StringComparison.InvariantCultureIgnoreCase)
-                               ? !ConfigManager.ExceptionTabs.Contains(tab.Key)
-                               : !ConfigManager.ExceptionTabs.Contains(tab.Key) && !tab.Key.Contains('#');
-
-                if (include)
-                    CreateNewTab(tab.Key);
+                pages.Remove(page);
+                page.Dispose();
             }
+            for (int i = 0; i < visible.Count; i++)
+                if (i >= pages.Count || pages[i].Text != visible[i])
+                    CreateNewTab(visible[i], i);
+            if (selected != null && !selected.IsDisposed)
+                Window.tabControl.SelectedTab = selected;
+            else
+                Window.richTextBox1.Clear();
         }
 
         /// <summary>
         /// Создает новую вкладку с таблицей команд для указанного имени вкладки.
         /// </summary>
         /// <param name="tabName">Название вкладки для создания</param>
-        private void CreateNewTab(string tabName)
+        private void CreateNewTab(string tabName, int index)
         {
             var tabPage = new TabPage { Text = tabName };
             var dgv = CreateDataGrid(tabName);
             tabPage.Controls.Add(dgv);
-            Window.tabControl.TabPages.Add(tabPage);
+            var pages = Window.tabControl.TabPages;
+            if (index == pages.Count)
+                pages.Add(tabPage);
+            else
+                pages.Insert(index, tabPage);
         }
 
         /// <summary>
@@ -369,7 +404,7 @@ namespace ExtensionManager.ViewModel
 
         /// <summary>
         /// Обрабатывает клик по кнопке выполнения команды.
-        /// Запускает выбранную команду и закрывает окно.
+        /// Запоминает команду и документ до обработки запроса в Revit.
         /// </summary>
         private void Table_CellClickRunCommand(object sender, DataGridViewCellEventArgs e, DataGridView dgv)
         {
@@ -377,10 +412,14 @@ namespace ExtensionManager.ViewModel
             if (e.RowIndex < 0 || e.ColumnIndex != dgv.Columns["Выбор"].Index)
                 return;
 
-            // Устанавливаем глобальное имя команды и запускаем её
-            GlobComandName.Name = dgv["id", e.RowIndex].Value.ToString();
-            ExternalEvent.Raise();
-            Window.Close();
+            var code = dgv["id", e.RowIndex].Value.ToString();
+            var manager = CommandManager;
+            var run = handler.CommandRequest(manager, code);
+            Submit(app =>
+            {
+                if (ReferenceEquals(manager, CommandManager))
+                    run(app);
+            });
         }
 
         /// <summary>

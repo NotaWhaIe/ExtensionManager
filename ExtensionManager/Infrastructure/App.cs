@@ -10,14 +10,38 @@ using RevUI = Autodesk.Revit.UI;
 
 namespace ExtensionManager.Infrastructure
 {
-    internal class App : IExternalApplication
+    public class App : IExternalApplication
     {
-        private static AddInId addinId =
-            new AddInId(new Guid(Const.AppProperties.Guid));
+        public static class AppProperties
+        {
+            public const string ButtonNameExtensionManager = "Менеджер \nплагинов";
+            public const string AssemblyNameExtensionManager = "ExtensionManager.Model.Commands.ExtensionManager";
+            public const string LargeImageExtensionManager = "ExtensionManager.View.Resources.robot32.png";
+            public const string SmallImageExtensionManager = "ExtensionManager.View.Resources.robot16.png";
+            public const string ToolTipExtensionManager = "Запустить менеджер плагинов";
+
+            public const string ButtonNameRepeatLastCommand = "Запуск последнего плагина";
+            public const string AssemblyNameRepeatLastCommand = "ExtensionManager.Model.Commands.RepeatLastCommand";
+            public const string LargeImageRepeatLastCommand = "ExtensionManager.View.Resources.replay32.png";
+            public const string ToolTipRepeatLastCommand = "Повторный запуск последнего запущенного плагина";
+
+        }
+        private static RevUI.RibbonPanel panel;
+        private static AW.RibbonPanel modifyPanel;
+
+        internal static void ShowVersion(Version version)
+        {
+            if (panel == null || version == null) return;
+            var title = "v" + version.ToString(3);
+            panel.Title = title;
+            if (modifyPanel?.Source != null) modifyPanel.Source.Title = title;
+        }
 
         public Result OnShutdown(
             RevUI.UIControlledApplication application)
         {
+            LogicLoader.Shutdown();
+            HostSession.Shutdown();
             return Result.Succeeded;
         }
 
@@ -25,8 +49,8 @@ namespace ExtensionManager.Infrastructure
             RevUI.UIControlledApplication application)
         {
             // 1. Создаем панель в Add-Ins
-            RevUI.RibbonPanel panel =
-                application.CreateRibbonPanel(Const.AppProperties.PanelName);
+            panel = application.CreateRibbonPanel("ExtensionManager");
+            ShowVersion(LogicLoader.InstalledVersion());
             string assemblyPath =
                 Assembly.GetExecutingAssembly().Location;
 
@@ -34,42 +58,42 @@ namespace ExtensionManager.Infrastructure
             RevUI.SplitButton split =
                 panel.AddItem(new RevUI.SplitButtonData(
                     "SplitCmdGroup",
-                    Const.AppProperties.ButtonNameExtensionManager
+                    AppProperties.ButtonNameExtensionManager
                 )) as RevUI.SplitButton;
 
             RevUI.PushButtonData mainData =
                 new RevUI.PushButtonData(
-                    Const.AppProperties.ButtonNameExtensionManager,
-                    Const.AppProperties.ButtonNameExtensionManager,
+                    AppProperties.ButtonNameExtensionManager,
+                    AppProperties.ButtonNameExtensionManager,
                     assemblyPath,
-                    Const.AppProperties.AssemblyNameExtensionManager
+                    AppProperties.AssemblyNameExtensionManager
                 )
                 {
                     LargeImage =
                         GetImageFromResources(
-                            Const.AppProperties.LargeImageExtensionManager),
+                            AppProperties.LargeImageExtensionManager),
                     Image =
                         GetImageFromResources(
-                            Const.AppProperties.SmallImageExtensionManager),
+                            AppProperties.SmallImageExtensionManager),
                     ToolTip =
-                        Const.AppProperties.ToolTipExtensionManager
+                        AppProperties.ToolTipExtensionManager
                 };
             RevUI.PushButton mainBtn =
                 split.AddPushButton(mainData);
 
             RevUI.PushButtonData repeatData =
                 new RevUI.PushButtonData(
-                    Const.AppProperties.ButtonNameRepeatLastCommand,
-                    Const.AppProperties.ButtonNameRepeatLastCommand,
+                    AppProperties.ButtonNameRepeatLastCommand,
+                    AppProperties.ButtonNameRepeatLastCommand,
                     assemblyPath,
-                    Const.AppProperties.AssemblyNameRepeatLastCommand
+                    AppProperties.AssemblyNameRepeatLastCommand
                 )
                 {
                     LargeImage =
                         GetImageFromResources(
-                            Const.AppProperties.LargeImageRepeatLastCommand),
+                            AppProperties.LargeImageRepeatLastCommand),
                     ToolTip =
-                        Const.AppProperties.ToolTipRepeatLastCommand
+                        AppProperties.ToolTipRepeatLastCommand
                 };
             split.AddPushButton(repeatData);
 
@@ -101,6 +125,7 @@ namespace ExtensionManager.Infrastructure
                         new AW.RibbonPanel();
                     copyPanel.CopyFrom(sourcePanel);
                     modifyTab.Panels.Add(copyPanel);
+                    modifyPanel = copyPanel;
                 }
             }
             catch (Exception ex)

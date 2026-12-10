@@ -4,8 +4,7 @@ namespace ExtensionManager
 {
     public static class Properties
     {
-        public static string Version = "0.1.4";
-        public static string AddinPath = @"..\ExtensionManager\Build\ExtensionManager.addin";
+        public static string AddinPath = "ExtensionManager.addin";
         public static string DllFolder = @"..\ExtensionManager\bin\Build\";
         public static string SubfolderName = "ExtensionManager";
         public static string ProjectName = "Extension Manager";

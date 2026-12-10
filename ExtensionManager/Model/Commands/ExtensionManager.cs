@@ -3,22 +3,24 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.Attributes;
 using ExtensionManager.ViewModel;
 
-namespace ExtensionManager.Model.Commands
+namespace ExtensionManager.Logic.Commands
 {
     [Transaction(TransactionMode.Manual)]
     public class ExtensionManager : IExternalCommand
     {
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
-            Const.Initialize(commandData);
+            if (WindowManager.TryActivate())
+                return Result.Succeeded;
 
-            TempFiles tempFiles = new TempFiles();
-            ConfigManager configManager = new ConfigManager(tempFiles, Const.UiApplication);
-            CommandManager commandManager = new CommandManager(
-                Const.UiApplication, configManager.FolderDllPath, tempFiles.TempDirectory, configManager);
-            WindowManager windowManager = new WindowManager(
-                commandData, commandManager, configManager, tempFiles, Const.UiApplication);
+            var result = CommandManager.Load(commandData.Application, out var manager, ref message);
+            while (result == Result.Failed && TaskDialog.Show("Загрузка плагинов",
+                $"{message}\n\nВыбрать другую папку?", TaskDialogCommonButtons.Yes | TaskDialogCommonButtons.No) == TaskDialogResult.Yes)
+                result = CommandManager.Load(commandData.Application, out manager, ref message, chooseFolder: true);
+            if (result != Result.Succeeded)
+                return result;
 
+            new WindowManager(commandData.Application, manager);
             return Result.Succeeded;
         }
     }

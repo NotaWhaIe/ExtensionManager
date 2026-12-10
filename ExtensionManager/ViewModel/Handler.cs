@@ -1,78 +1,155 @@
-﻿using Autodesk.Revit.UI;
+using Autodesk.Revit.DB;
+using Autodesk.Revit.UI;
+using Autodesk.Revit.UI.Events;
+using ExtensionManager.Infrastructure;
 using ExtensionManager.Model;
 using System;
 
 namespace ExtensionManager.ViewModel
 {
-    /// <summary>
-    /// Обработчик внешних событий Revit для выполнения команд плагинов.
-    /// Реализует IExternalEventHandler для безопасного выполнения команд в контексте Revit API.
-    /// </summary>
-    public class Handler : IExternalEventHandler
+    // The form and all Revit callbacks share Revit's main UI thread.
+    internal sealed class Handler : IExternalEventHandler
     {
-        /// <summary>Менеджер команд для поиска и выполнения плагинов</summary>
-        private readonly CommandManager _command_manager;
+        private readonly UIApplication eventSource;
+        private readonly ExternalEvent externalEvent;
+        private readonly IDisposable logic;
+        private readonly Action closeWindow;
+        private readonly Action requestFinished;
+        private Action<UIApplication> pending;
+        private Document activeDocument;
+        private bool executing;
+        private bool closed;
+        private bool released;
 
-        /// <summary>
-        /// Инициализирует обработчик с менеджером команд.
-        /// </summary>
-        /// <param name="command_manager">Менеджер для управления командами плагинов</param>
-        public Handler(CommandManager command_manager)
-        {
-            _command_manager = command_manager;
-        }
+        internal bool IsBusy => pending != null;
 
-        /// <summary>
-        /// Выполняет команду плагина в контексте Revit API.
-        /// Логирует статистику использования и сохраняет последнюю выполненную команду.
-        /// </summary>
-        /// <param name="app">Приложение Revit для выполнения команды</param>
-        public void Execute(UIApplication app)
+        internal Handler(UIApplication app, Action closeWindow, Action requestFinished)
         {
+            eventSource = app;
+            this.closeWindow = closeWindow;
+            this.requestFinished = requestFinished;
+            activeDocument = app.ActiveUIDocument?.Document;
+            externalEvent = ExternalEvent.Create(this);
+            logic = HostSession.HoldLogic();
             try
             {
-                // Получаем код команды для выполнения
-                var commandCode = GlobComandName.Name;
+                app.Idling += OnIdling;
+                app.ViewActivated += OnViewActivated;
+                app.ApplicationClosing += OnApplicationClosing;
+            }
+            catch
+            {
+                Release();
+                throw;
+            }
+        }
 
-                // Находим команду для получения информации о ней
-                var command = _command_manager.FindCommand(commandCode);
-
-                // Фиксируем использование плагина перед его запуском
-                if (command != null)
+        internal Action<UIApplication> CommandRequest(CommandManager manager, string code)
+        {
+            var expected = activeDocument;
+            return app =>
+            {
+                var doc = app.ActiveUIDocument?.Document;
+                activeDocument = doc;
+                if (doc == null)
                 {
-                    // Логирование статистики
-                    Infrastructure.PluginStatisticsService.Log(command.CmdCode, command.CmdName);
-
-                    // Сохранение последнего кода в свойствах пользователя
-                    UserSettings.Default.LastCommandCode = command.CmdCode;
-                    UserSettings.Default.Save();
+                    TaskDialog.Show("Менеджер плагинов", "Для запуска команды откройте документ.");
+                    return;
                 }
+                if (expected == null || !expected.IsValidObject || !doc.Equals(expected))
+                {
+                    TaskDialog.Show("Менеджер плагинов", "Активный документ изменился. Выберите команду ещё раз.");
+                    return;
+                }
+                var command = manager.FindCommand(code);
+                GlobComandName.Name = code;
+                PluginStatisticsService.Log(code, command.CmdName, app.Application.VersionNumber);
+                UserSettings.Default.LastCommandCode = code;
+                UserSettings.Default.Save();
+                manager.RunCommand(app, code);
+            };
+        }
 
-                // Запускаем команду
-                _command_manager.RunCommand(commandCode);
+        internal bool Raise(Action<UIApplication> request)
+        {
+            if (closed || IsBusy) return false;
+            pending = request;
+            try
+            {
+                if (externalEvent.Raise() == ExternalEventRequest.Accepted) return true;
+            }
+            catch
+            {
+                pending = null;
+                throw;
+            }
+            pending = null;
+            return false;
+        }
+
+        // A form can be disposed outside API context or inside a plugin's modal loop.
+        internal void Close() => closed = true;
+
+        private void OnIdling(object sender, IdlingEventArgs args)
+        {
+            if (closed && !executing) Release();
+        }
+
+        private void OnViewActivated(object sender, ViewActivatedEventArgs args)
+        {
+            if (!closed) activeDocument = eventSource.ActiveUIDocument?.Document;
+        }
+
+        private void OnApplicationClosing(object sender, ApplicationClosingEventArgs args)
+        {
+            closed = true;
+            try { closeWindow(); }
+            finally { if (!executing) Release(); }
+        }
+
+        public void Execute(UIApplication app)
+        {
+            executing = true;
+            try
+            {
+                if (!closed) pending?.Invoke(app);
+            }
+            catch (Autodesk.Revit.Exceptions.OperationCanceledException)
+            {
+                // Esc during interactive selection is a normal end of the command.
             }
             catch (Exception ex)
             {
-                // Отображаем подробную информацию об ошибке пользователю
-                TaskDialog td = new TaskDialog("Ошибка");
-                td.MainContent = $"{ex.Message}\n\n[Подробности]\n{ex.GetBaseException()}";
-                td.Show();
+                TaskDialog.Show("Ошибка запуска плагина", ex.GetBaseException().Message);
             }
             finally
             {
-                // Освобождаем ресурсы внешнего события после выполнения
-                _command_manager.ExternalEvent?.Dispose();
-                _command_manager.ExternalEvent = null;
+                pending = null;
+                executing = false;
+                if (closed) Release();
+                else requestFinished();
             }
         }
 
-        /// <summary>
-        /// Возвращает имя обработчика для идентификации в Revit API.
-        /// </summary>
-        /// <returns>Строковое имя обработчика внешних событий</returns>
-        public string GetName()
+        private void Release()
         {
-            return "My Dynamic External Event Handler";
+            if (released) return;
+            released = true;
+            pending = null;
+            activeDocument = null;
+            try
+            {
+                eventSource.Idling -= OnIdling;
+                eventSource.ViewActivated -= OnViewActivated;
+                eventSource.ApplicationClosing -= OnApplicationClosing;
+            }
+            finally
+            {
+                try { externalEvent.Dispose(); }
+                finally { logic.Dispose(); }
+            }
         }
+
+        public string GetName() => "Менеджер плагинов";
     }
 }

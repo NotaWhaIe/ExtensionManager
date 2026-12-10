@@ -1,6 +1,7 @@
 param(
     [string]$ProjectDir,
     [string]$Configuration,
+    [string]$FilePath,
     [string]$Password = "YOUR_PASSWORD",
     [string]$TimestampUrl = "http://timestamp.digicert.com"
 )
@@ -10,7 +11,7 @@ $ProjectDir = $ProjectDir.Trim().TrimEnd('\')
 $Configuration = $Configuration.Trim()
 
 # Строим пути
-$DllPath = "$ProjectDir\bin\$Configuration\ExtensionManager.dll"
+$DllPath = if ($FilePath) { $FilePath } else { "$ProjectDir\bin\$Configuration\ExtensionManager.dll" }
 $PfxPath   = "$ProjectDir\Infrastructure\SignResources\Sign-Cert.pfx"
 $Signtool  = "$ProjectDir\Infrastructure\SignResources\SignTool-10.0.22621.6-x64\signtool.exe"
 
@@ -34,7 +35,9 @@ if (-not (Test-Path $Signtool)) {
 }
 
 # Подписание 
-& $Signtool sign /fd SHA256 /f $PfxPath /p $Password /tr $TimestampUrl /td SHA256 $DllPath
+$stamp = if ($TimestampUrl) { @('/tr', $TimestampUrl, '/td', 'SHA256') } else { @() }
+& $Signtool sign /fd SHA256 /f $PfxPath /p $Password @stamp $DllPath
+if ($LASTEXITCODE) { throw "Signing failed: $DllPath" }
 
 # Проверка подписи
 $signature = Get-AuthenticodeSignature -FilePath $DllPath

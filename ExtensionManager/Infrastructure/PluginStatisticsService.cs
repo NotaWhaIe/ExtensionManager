@@ -2,7 +2,6 @@
 using System.Data.SQLite;
 using System.IO;
 using System.Threading.Tasks;
-using ExtensionManager.Model;
 
 namespace ExtensionManager.Infrastructure
 {
@@ -87,16 +86,17 @@ namespace ExtensionManager.Infrastructure
         /// </summary>
         /// <param name="pluginCode">Уникальный код плагина.</param>
         /// <param name="pluginName">Читаемое имя плагина.</param>
-        public static void Log(string pluginCode, string pluginName)
+        public static void Log(string pluginCode, string pluginName, string revitVersion)
         {
             if (!_loggingEnabled || !_initialized)
                 return;
 
+            var connectionString = _connString;
             Task.Run(() =>
             {
                 try
                 {
-                    using var conn = new SQLiteConnection(_connString);
+                    using var conn = new SQLiteConnection(connectionString);
                     conn.Open();
                     const string insertSql =
                         "INSERT INTO Usage(MoscowTime, RevitVersion, RevitPlugin, UserName, HostName) " +
@@ -107,7 +107,7 @@ namespace ExtensionManager.Infrastructure
                         DateTime.UtcNow,
                         TimeZoneInfo.FindSystemTimeZoneById("Russian Standard Time"));
                     cmd.Parameters.AddWithValue("@d", msk.ToString("yyyy-MM-ddTHH:mm:ss"));
-                    cmd.Parameters.AddWithValue("@v", Const.UiApplication.Application.VersionNumber);
+                    cmd.Parameters.AddWithValue("@v", revitVersion);
                     cmd.Parameters.AddWithValue("@p", $"{pluginCode}:{pluginName}");
                     cmd.Parameters.AddWithValue("@u", Environment.UserName);
                     cmd.Parameters.AddWithValue("@h", Environment.MachineName);

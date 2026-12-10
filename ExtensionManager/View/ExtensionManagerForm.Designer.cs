@@ -42,7 +42,6 @@ namespace ExtensionManager
             this.tabControl.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tabControl.Location = new System.Drawing.Point(0, 32);
             this.tabControl.Name = "tabControl";
-            this.tabControl.SelectedIndex = 0;
             this.tabControl.Size = new System.Drawing.Size(387, 415);
             this.tabControl.TabIndex = 3;
             // 
@@ -127,6 +126,7 @@ namespace ExtensionManager
             this.toolStripButton5.Image = global::ExtensionManager.Properties.Resources.menu32;
             this.toolStripButton5.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.toolStripButton5.Name = "toolStripButton5";
+            this.toolStripButton5.Overflow = System.Windows.Forms.ToolStripItemOverflow.Never;
             this.toolStripButton5.Padding = new System.Windows.Forms.Padding(15, 0, 0, 0);
             this.toolStripButton5.Size = new System.Drawing.Size(44, 29);
             this.toolStripButton5.Text = "toolStripButton5";
@@ -161,14 +161,16 @@ namespace ExtensionManager
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(387, 608);
-            this.Controls.Add(this.tabControl);
-            this.Controls.Add(this.toolStrip1);
-            this.Controls.Add(this.groupBox1);
+            var plugins = new Panel { Name = "plugins", Dock = DockStyle.Fill };
+            plugins.Controls.Add(this.tabControl);
+            plugins.Controls.Add(this.toolStrip1);
+            plugins.Controls.Add(this.groupBox1);
+            this.Controls.Add(plugins);
+            this.Controls.Add(SettingsPanel);
             this.Name = "ExtensionManagerForm";
             this.ShowIcon = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = " ";
-            this.TopMost = true;
             this.toolStrip1.ResumeLayout(false);
             this.toolStrip1.PerformLayout();
             this.groupBox1.ResumeLayout(false);

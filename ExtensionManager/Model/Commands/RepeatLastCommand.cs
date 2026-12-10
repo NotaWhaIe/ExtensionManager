@@ -4,7 +4,9 @@ using Autodesk.Revit.UI;
 using ExtensionManager.Infrastructure;
 using ExtensionManager.ViewModel;
 
-namespace ExtensionManager.Model.Commands
+using ExtensionManager.Model;
+
+namespace ExtensionManager.Logic.Commands
 {
     [Transaction(TransactionMode.Manual)]
     public class RepeatLastCommand : IExternalCommand
@@ -20,34 +22,27 @@ namespace ExtensionManager.Model.Commands
             if (string.IsNullOrEmpty(lastCode))
                 return Result.Cancelled;
 
-            // 2. Воссоздаём TempFiles и ConfigManager (считаем настройки из XML)
-            var temp = new TempFiles();
-            var cfg = new ConfigManager(temp, commandData.Application);
-
-            // 3. Создаём CommandManager с теми же параметрами
-            var cm = new CommandManager(
-                commandData.Application,
-                cfg.FolderDllPath,
-                temp.TempDirectory,
-                cfg);
+            var result = CommandManager.Load(commandData.Application, out var cm, ref message);
+            if (result != Result.Succeeded)
+                return result;
+            WindowManager.UpdateOpenWindows(cm);
 
             // 4. Ищем модель команды по сохранённому коду
             var command = cm.FindCommand(lastCode);
-            if (command != null && cfg.LogPluginWorkToDb)  // проверяем флаг из XML
+            if (command != null && cm.ConfigManager.LogPluginWorkToDb)  // проверяем флаг из XML
 
             {
                 // 5. Логируем запуск именно этой команды, если разрешено
                 PluginStatisticsService.Log(
                                     command.CmdCode,
-                                    command.CmdName);
+                                    command.CmdName, commandData.Application.Application.VersionNumber);
             }
 
             // 6. Запоминаем и запускаем последнюю команду
             UserSettings.Default.LastCommandCode = lastCode;
             UserSettings.Default.Save();
 
-            cm.RunCommand(lastCode);
-            return Result.Succeeded;
+            return cm.RunCommand(lastCode, commandData, ref message, elements);
         }
     }
 }
